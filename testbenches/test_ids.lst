@@ -1,0 +1,50 @@
+
+testbenches/test_ids.elf:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00000000 <_start>:
+       0: 40000f93     	addi	x31, x0, 0x400
+       4: 000fae23     	sw	x0, 0x1c(x31)
+       8: 01cf8913     	addi	x18, x31, 0x1c
+       c: 00000297     	auipc	x5, 0x0
+      10: 06028293     	addi	x5, x5, 0x60
+      14: 30529073     	csrrw	x0, mtvec, x5
+      18: 301022f3     	csrrs	x5, misa, x0
+      1c: 005fa023     	sw	x5, 0x0(x31)
+      20: f11022f3     	csrrs	x5, mvendorid, x0
+      24: 005fa223     	sw	x5, 0x4(x31)
+      28: f12022f3     	csrrs	x5, marchid, x0
+      2c: 005fa423     	sw	x5, 0x8(x31)
+      30: f13022f3     	csrrs	x5, mimpid, x0
+      34: 005fa623     	sw	x5, 0xc(x31)
+      38: f14022f3     	csrrs	x5, mhartid, x0
+      3c: 005fa823     	sw	x5, 0x10(x31)
+      40: 30101073     	csrrw	x0, misa, x0
+      44: 301022f3     	csrrs	x5, misa, x0
+      48: 005faa23     	sw	x5, 0x14(x31)
+      4c: 07700293     	addi	x5, x0, 0x77
+      50: 005fac23     	sw	x5, 0x18(x31)
+      54: 018f8913     	addi	x18, x31, 0x18
+      58: f1401073     	csrrw	x0, mhartid, x0
+      5c: d0e002b7     	lui	x5, 0xd0e00
+      60: 00d28293     	addi	x5, x5, 0xd
+      64: 0e5fa823     	sw	x5, 0xf0(x31)
+
+00000068 <done>:
+      68: 0000006f     	jal	x0, 0x68 <done>
+
+0000006c <handler>:
+      6c: 342022f3     	csrrs	x5, mcause, x0
+      70: 00592023     	sw	x5, 0x0(x18)
+      74: 341022f3     	csrrs	x5, mepc, x0
+      78: 00428293     	addi	x5, x5, 0x4
+      7c: 34129073     	csrrw	x0, mepc, x5
+      80: 30200073     	mret
+
+testbenches/test_ids.elf:	file format elf32-littleriscv
+00000000 T _start
+00000068 t done
+0000006c t handler
+00000090 B __bss_end
+00000090 B __bss_start
