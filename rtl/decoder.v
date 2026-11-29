@@ -23,7 +23,8 @@ module decoder (
     output wire        is_lr,
     output wire        is_sc,
     output wire        is_amo,
-    output wire [ 4:0] funct5
+    output wire [ 4:0] funct5,
+    output wire        is_fencei
 );
 
     // opcodes (instr[6:0])
@@ -75,6 +76,7 @@ module decoder (
     assign is_lr = (opcode == AMO) && (funct3 == 3'b010) && (funct5 == 5'b00010) && instr[24:20] == 5'd0;
     assign is_sc = (opcode == AMO) && (funct3 == 3'b010) && (funct5 == 5'b00011);
     assign is_amo = (opcode == AMO) && (funct3 == 3'b010) && ((funct5[1:0] == 2'b00) || (funct5 == 5'b00001));
+    assign is_fencei = (opcode == MISC_MEM) && (funct3 == 3'b001);
 
     always @(*) begin
         reg_write = 1'b0;
@@ -175,11 +177,13 @@ module decoder (
             end
             // MISC-MEM (fence) and SYSTEM:
             MISC_MEM: begin
+                if (funct3 != 3'b000 && funct3 != 3'b001)
+                    illegal = 1'b1;
             end
             SYSTEM: begin
                 reg_write = is_csr;
                 imm_sel   = IMM_I;
-                if ((funct3 == 3'b100 || funct3 == 3'b000) && 
+                if ((funct3 == 3'b100 || funct3 == 3'b000) &&
                     !is_ecall && !is_ebreak && !is_mret && !is_sret && !is_wfi && !is_sfence) begin
                     illegal = 1'b1;  // bad funct3
                 end

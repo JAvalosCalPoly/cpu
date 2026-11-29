@@ -50,6 +50,7 @@ module core_pipe #(
     reg id_ex_ipf;
     reg id_ex_is_lr, id_ex_is_sc, id_ex_is_amo;
     reg [4:0] id_ex_funct5;
+    reg id_ex_fencei;
     //EX/MEM
     reg [31:0] ex_mem_alu_result, ex_mem_multdiv_result, ex_mem_rs2_data, ex_mem_pc_plus4;
     reg ex_mem_is_csr, ex_mem_csr_we;
@@ -67,6 +68,7 @@ module core_pipe #(
     reg ex_mem_pf;  // load/store page fault
     reg [31:0] ex_mem_pa;  // physical addr
     reg ex_mem_ipf;
+    reg ex_mem_fencei;
 
     //MEM/WB
     reg [31:0] mem_wb_alu_result, mem_wb_multdiv_result, mem_wb_pc_plus4, mem_wb_mem_rdata;
@@ -166,6 +168,7 @@ module core_pipe #(
     wire id_sfence;
     wire id_is_lr, id_is_sc, id_is_amo;
     wire [4:0] id_funct5;
+    wire id_fencei;
 
     wire [31:0] id_rs1_data, id_rs2_data, id_imm, wb_data;
 
@@ -206,7 +209,8 @@ module core_pipe #(
         .is_lr(id_is_lr),
         .is_sc(id_is_sc),
         .is_amo(id_is_amo),
-        .funct5(id_funct5)
+        .funct5(id_funct5),
+        .is_fencei(id_fencei)
     );
 
     immgen u_immgen (
@@ -262,6 +266,7 @@ module core_pipe #(
             id_ex_is_sc     <= 0;
             id_ex_is_amo    <= 0;
             id_ex_funct5    <= 0;
+            id_ex_fencei    <= 0;
         end else if (mem_flush || (!ex_hold && (ex_redirect || stall))) begin
             id_ex_valid     <= 0;  // bubble
             id_ex_reg_write <= 0;  // bubble
@@ -284,6 +289,7 @@ module core_pipe #(
             id_ex_is_lr     <= 0;
             id_ex_is_sc     <= 0;
             id_ex_is_amo    <= 0;
+            id_ex_fencei    <= 0;
         end else if (ex_hold) begin  // hold, keep forwarded operands
             id_ex_rs1_data <= ex_rs1;
             id_ex_rs2_data <= ex_rs2;
@@ -321,6 +327,7 @@ module core_pipe #(
             id_ex_is_sc     <= id_is_sc;
             id_ex_is_amo    <= id_is_amo;
             id_ex_funct5    <= id_funct5;
+            id_ex_fencei    <= id_fencei;
         end
     end
 
@@ -488,6 +495,7 @@ module core_pipe #(
             ex_mem_pf             <= 0;
             ex_mem_pa             <= 0;
             ex_mem_ipf            <= 0;
+            ex_mem_fencei         <= 0;
         end else if (mem_flush || ex_hold) begin
             ex_mem_valid     <= 0;
             ex_mem_reg_write <= 0;
@@ -505,6 +513,7 @@ module core_pipe #(
             ex_mem_sfence    <= 0;
             ex_mem_pf        <= 0;
             ex_mem_ipf       <= 0;
+            ex_mem_fencei    <= 0;
         end else begin
             ex_mem_valid <= id_ex_valid;  // valid instruction moving into MEM stage
             if (mmu_fault)  // keep va for tval
@@ -535,6 +544,7 @@ module core_pipe #(
             ex_mem_pf             <= mmu_fault;
             ex_mem_pa             <= mmu_pa;
             ex_mem_ipf            <= id_ex_ipf;
+            ex_mem_fencei         <= id_ex_fencei;
         end
     end
 
@@ -574,7 +584,8 @@ module core_pipe #(
         .csr_addr(ex_mem_csr_addr),
         .refetch(refetch),
         .tlb_flush(tlb_flush),
-        .ipf(ex_mem_ipf)
+        .ipf(ex_mem_ipf),
+        .fencei(ex_mem_fencei)
     );
     assign mem_addr  = ptw_busy ? ptw_addr : mmu_pa;  // walker owns port
     assign mem_wdata = id_ex_is_amo ? atom_wdata : ex_rs2;

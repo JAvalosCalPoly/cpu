@@ -93,7 +93,8 @@ module csr (
                   (addr == SSTATUS) || (addr == STVEC) || (addr == SSCRATCH) || (addr == SEPC)
                   || (addr == SCAUSE) || (addr == STVAL) || (addr == MEDELEG) ||
                   (addr == MIDELEG) || (addr == SIE) || (addr == SIP) || (addr == MTVAL) || (addr == SATP) ||
-                  (addr == MCOUNTEREN) || (addr == SCOUNTEREN);
+                  (addr == MCOUNTEREN) || (addr == SCOUNTEREN) || (addr == MISA) || (addr == MVENDORID) ||
+                  (addr == MARCHID) || (addr == MIMPID) || (addr == MHARTID);
     wire to_s = trap_cause[31] ? (trap_cause[4:0] == 5'b00101) : (priv != 2'b11) && (medeleg[trap_cause[4:0]]);
     wire m_on = (priv != 2'b11) || mstatus_mie;
     wire s_on = (priv == 2'b00) || (priv == 2'b01 && mstatus_sie);
@@ -164,6 +165,8 @@ module csr (
             SATP:     dst = satp;
             MCOUNTEREN: dst = {29'b0, mcounteren};
             SCOUNTEREN: dst = {29'b0, scounteren}; // mcounteren and scounteren 0exted
+            MISA:     dst = 32'h4014_1101;
+            MVENDORID, MARCHID, MIMPID, MHARTID: dst = 32'b0;  // non-commercial, 1 hart
             default:  dst = 32'b0;
         endcase
     end
@@ -277,6 +280,7 @@ module csr (
                 SATP: satp <= {wdata[31], 9'b0, wdata[21:0]};  // MODE, no ASID, PPN
                 MCOUNTEREN: mcounteren <= wdata[2:0]; // its only 3 bits
                 SCOUNTEREN: scounteren <= wdata[2:0];
+                MISA: ;
                 default: ;
             endcase
         end

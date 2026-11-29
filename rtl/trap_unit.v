@@ -25,6 +25,7 @@ module trap_unit (
     input  wire        csr_we,       // csr write in MEM
     input  wire [11:0] csr_addr,
     input  wire        ipf,
+    input  wire        fencei,
     output wire        take_trap,    // save epc/cause
     output wire        mem_trap,     // flush + redirect
     output wire        mret_ok,
@@ -55,5 +56,5 @@ module trap_unit (
     assign tval = irq ? 32'd0 : ipf ? pc : bad ? instr : pf ? va : ebreak ? pc : 32'd0;
     assign trap_target = take_trap ? trap_vec : sret ? sepc : mepc;
     assign tlb_flush = sfence && !take_trap;
-    assign refetch = !take_trap && (xlate_csr || sfence);
+    assign refetch = !take_trap && (xlate_csr || sfence || fencei);
 endmodule

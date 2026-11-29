@@ -1,0 +1,73 @@
+
+testbenches/test_fencei.elf:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00000000 <_start>:
+       0: 40000f93     	addi	x31, x0, 0x400
+       4: 00000317     	auipc	x6, 0x0
+       8: 09830313     	addi	x6, x6, 0x98
+       c: 00032283     	lw	x5, 0x0(x6)
+      10: 00000317     	auipc	x6, 0x0
+      14: 01030313     	addi	x6, x6, 0x10
+      18: 00532023     	sw	x5, 0x0(x6)
+      1c: 0000100f     	fence.i
+
+00000020 <patch0>:
+      20: 00100513     	addi	x10, x0, 0x1
+      24: 00afa023     	sw	x10, 0x0(x31)
+      28: 00000413     	addi	x8, x0, 0x0
+      2c: 00100493     	addi	x9, x0, 0x1
+      30: 00300993     	addi	x19, x0, 0x3
+      34: 00000317     	auipc	x6, 0x0
+      38: 06c30313     	addi	x6, x6, 0x6c
+      3c: 00032903     	lw	x18, 0x0(x6)
+      40: 00000397     	auipc	x7, 0x0
+      44: 01838393     	addi	x7, x7, 0x18
+
+00000048 <loop>:
+      48: 01449293     	slli	x5, x9, 0x14
+      4c: 012282b3     	add	x5, x5, x18
+      50: 0053a023     	sw	x5, 0x0(x7)
+      54: 0000100f     	fence.i
+
+00000058 <slot1>:
+      58: 00000513     	addi	x10, x0, 0x0
+      5c: 00a40433     	add	x8, x8, x10
+      60: 00148493     	addi	x9, x9, 0x1
+      64: fe99d2e3     	bge	x19, x9, 0x48 <loop>
+      68: 008fa223     	sw	x8, 0x4(x31)
+      6c: 00000317     	auipc	x6, 0x0
+      70: 03030313     	addi	x6, x6, 0x30
+      74: 00032283     	lw	x5, 0x0(x6)
+      78: 00000317     	auipc	x6, 0x0
+      7c: 00c30313     	addi	x6, x6, 0xc
+      80: 00532023     	sw	x5, 0x0(x6)
+
+00000084 <patch2>:
+      84: 00100513     	addi	x10, x0, 0x1
+      88: 00afa423     	sw	x10, 0x8(x31)
+      8c: d0e002b7     	lui	x5, 0xd0e00
+      90: 00d28293     	addi	x5, x5, 0xd
+      94: 0e5fa823     	sw	x5, 0xf0(x31)
+
+00000098 <done>:
+      98: 0000006f     	jal	x0, 0x98 <done>
+
+0000009c <tmpl_42>:
+      9c: 02a00513     	addi	x10, x0, 0x2a
+
+000000a0 <tmpl_0>:
+      a0: 00000513     	addi	x10, x0, 0x0
+
+testbenches/test_fencei.elf:	file format elf32-littleriscv
+00000000 T _start
+00000020 t patch0
+00000048 t loop
+00000058 t slot1
+00000084 t patch2
+00000098 t done
+0000009c t tmpl_42
+000000a0 t tmpl_0
+000000b0 B __bss_end
+000000b0 B __bss_start

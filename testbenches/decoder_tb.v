@@ -19,6 +19,7 @@ module decoder_tb;
     wire        is_sc;
     wire        is_amo;
     wire [ 4:0] funct5;
+    wire        is_fencei;
 
     decoder dut (
         .instr(instr),
@@ -38,7 +39,8 @@ module decoder_tb;
         .is_lr(is_lr),
         .is_sc(is_sc),
         .is_amo(is_amo),
-        .funct5(funct5)
+        .funct5(funct5),
+        .is_fencei(is_fencei)
     );
 
     // All 18 control bits glued together so each instruction is checked in one line.
@@ -151,7 +153,7 @@ module decoder_tb;
             pass = pass + 1;
         end
 
-        // sra x3, x1, x2 
+        // sra x3, x1, x2
         instr = 32'h4020_D1B3;
         #10;
         if (ctrl !== 18'b1_000_00_0_1101_0_0_00_0_0_0) begin
@@ -221,7 +223,7 @@ module decoder_tb;
             pass = pass + 1;
         end
 
-        // addi x1, x0, -1 
+        // addi x1, x0, -1
         instr = 32'hFFF0_0093;
         #10;
         if (ctrl !== 18'b1_000_00_1_0000_0_0_00_0_0_0) begin
@@ -232,7 +234,7 @@ module decoder_tb;
             pass = pass + 1;
         end
 
-        // xori x1, x1, -1 
+        // xori x1, x1, -1
         instr = 32'hFFF0_C093;
         #10;
         if (ctrl !== 18'b1_000_00_1_0100_0_0_00_0_0_0) begin
@@ -265,7 +267,7 @@ module decoder_tb;
             pass = pass + 1;
         end
 
-        // srai x1, x1, 3 
+        // srai x1, x1, 3
         instr = 32'h4030_D093;
         #10;
         if (ctrl !== 18'b1_000_00_1_1101_0_0_00_0_0_0) begin
@@ -520,6 +522,39 @@ module decoder_tb;
             pass = pass + 1;
         end
 
+        // fence.i
+        instr = 32'h0000_100F;
+        #10;
+        if (ctrl !== 18'b0 || is_fencei !== 1 || illegal !== 0) begin
+            $display("FAIL: fence.i ctrl = %b is_fencei = %b illegal = %b", ctrl, is_fencei, illegal);
+            fail = fail + 1;
+        end else begin
+            $display("PASS: fence.i ctrl = %b", ctrl);
+            pass = pass + 1;
+        end
+
+        // fence.i with rd=5, rs1=6, imm=0x123  (reserved fields: ignored)
+        instr = 32'h1233_128F;
+        #10;
+        if (ctrl !== 18'b0 || is_fencei !== 1 || illegal !== 0) begin
+            $display("FAIL: fence.i fields set ctrl = %b is_fencei = %b illegal = %b", ctrl, is_fencei,
+                     illegal);
+            fail = fail + 1;
+        end else begin
+            $display("PASS: fence.i fields set ignored");
+            pass = pass + 1;
+        end
+
+        // MISC-MEM funct3 = 010: illegal
+        instr = 32'h0000_200F;
+        #10;
+        if (is_fencei !== 0 || illegal !== 1) begin
+            $display("FAIL: misc-mem funct3=010 is_fencei = %b illegal = %b", is_fencei, illegal);
+            fail = fail + 1;
+        end else begin
+            $display("PASS: misc-mem funct3=010 illegal");
+            pass = pass + 1;
+        end
 
         // ecall  (SYSTEM: a no-op for now, gets real behaviour in stage 3)
         instr = 32'h0000_0073;
