@@ -9,7 +9,7 @@
 #define RVTEST_RV64M
 #define TESTNUM gp
 
-#define RVTEST_CODE_BEGIN  .text; .globl _start; _start: li gp, 0;
+#define RVTEST_CODE_BEGIN  .text; .globl _start; _start: li gp, 0; la t0, _rvt_trap; csrw mtvec, t0; j _rvt_go; .align 2; _rvt_trap: RVTEST_FAIL; _rvt_go:
 #define RVTEST_CODE_END
 
 #define RVTEST_PASS        li t5, 1; li t6, 0x3FF0; sw t5, 0(t6); 1: j 1b;
