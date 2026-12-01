@@ -7,7 +7,7 @@ Disassembly of section .text:
        0: 40000f93     	addi	x31, x0, 0x400
        4: 48000f13     	addi	x30, x0, 0x480
        8: 00000297     	auipc	x5, 0x0
-       c: 12828293     	addi	x5, x5, 0x128
+       c: 12428293     	addi	x5, x5, 0x124
       10: 30529073     	csrrw	x0, mtvec, x5
       14: 01300293     	addi	x5, x0, 0x13
       18: 00829293     	slli	x5, x5, 0x8
@@ -38,80 +38,78 @@ Disassembly of section .text:
       7c: 800002b7     	lui	x5, 0x80000
       80: 00228293     	addi	x5, x5, 0x2
       84: 18029073     	csrrw	x0, satp, x5
-      88: 00100293     	addi	x5, x0, 0x1
-      8c: 00b29293     	slli	x5, x5, 0xb
-      90: 30029073     	csrrw	x0, mstatus, x5
-      94: 00000297     	auipc	x5, 0x0
-      98: 01828293     	addi	x5, x5, 0x18
-      9c: 80000337     	lui	x6, 0x80000
-      a0: 006282b3     	add	x5, x5, x6
-      a4: 34129073     	csrrw	x0, mepc, x5
-      a8: 30200073     	mret
+      88: 28b01293     	bseti	x5, x0, 0xb
+      8c: 30029073     	csrrw	x0, mstatus, x5
+      90: 00000297     	auipc	x5, 0x0
+      94: 01828293     	addi	x5, x5, 0x18
+      98: 80000337     	lui	x6, 0x80000
+      9c: 006282b3     	add	x5, x5, x6
+      a0: 34129073     	csrrw	x0, mepc, x5
+      a4: 30200073     	mret
 
-000000ac <s_code>:
-      ac: 00000517     	auipc	x10, 0x0
-      b0: 00afa023     	sw	x10, 0x0(x31)
-      b4: 00005637     	lui	x12, 0x5
-      b8: 30060613     	addi	x12, x12, 0x300
-      bc: 000600e7     	jalr	x1, 0x0(x12)
-      c0: 00afa223     	sw	x10, 0x4(x31)
-      c4: 00003637     	lui	x12, 0x3
-      c8: 01460613     	addi	x12, x12, 0x14
-      cc: 0cb00693     	addi	x13, x0, 0xcb
-      d0: 00d62023     	sw	x13, 0x0(x12)
-      d4: 00005637     	lui	x12, 0x5
-      d8: 30060613     	addi	x12, x12, 0x300
-      dc: 000600e7     	jalr	x1, 0x0(x12)
-      e0: 00afa423     	sw	x10, 0x8(x31)
-      e4: 12000073     	sfence.vma	x0, x0
-      e8: 000600e7     	jalr	x1, 0x0(x12)
-      ec: 00afa623     	sw	x10, 0xc(x31)
-      f0: 00000e97     	auipc	x29, 0x0
-      f4: 014e8e93     	addi	x29, x29, 0x14
-      f8: 01300613     	addi	x12, x0, 0x13
-      fc: 00861613     	slli	x12, x12, 0x8
-     100: 000600e7     	jalr	x1, 0x0(x12)
+000000a8 <s_code>:
+      a8: 00000517     	auipc	x10, 0x0
+      ac: 00afa023     	sw	x10, 0x0(x31)
+      b0: 00005637     	lui	x12, 0x5
+      b4: 30060613     	addi	x12, x12, 0x300
+      b8: 000600e7     	jalr	x1, 0x0(x12)
+      bc: 00afa223     	sw	x10, 0x4(x31)
+      c0: 00003637     	lui	x12, 0x3
+      c4: 01460613     	addi	x12, x12, 0x14
+      c8: 0cb00693     	addi	x13, x0, 0xcb
+      cc: 00d62023     	sw	x13, 0x0(x12)
+      d0: 00005637     	lui	x12, 0x5
+      d4: 30060613     	addi	x12, x12, 0x300
+      d8: 000600e7     	jalr	x1, 0x0(x12)
+      dc: 00afa423     	sw	x10, 0x8(x31)
+      e0: 12000073     	sfence.vma	x0, x0
+      e4: 000600e7     	jalr	x1, 0x0(x12)
+      e8: 00afa623     	sw	x10, 0xc(x31)
+      ec: 00000e97     	auipc	x29, 0x0
+      f0: 014e8e93     	addi	x29, x29, 0x14
+      f4: 01300613     	addi	x12, x0, 0x13
+      f8: 00861613     	slli	x12, x12, 0x8
+      fc: 000600e7     	jalr	x1, 0x0(x12)
 
-00000104 <resume1>:
-     104: 00000e97     	auipc	x29, 0x0
-     108: 028e8e93     	addi	x29, x29, 0x28
-     10c: 00000617     	auipc	x12, 0x0
-     110: 01c60613     	addi	x12, x12, 0x1c
-     114: 00cfa823     	sw	x12, 0x10(x31)
-     118: 14161073     	csrrw	x0, sepc, x12
-     11c: 10000613     	addi	x12, x0, 0x100
-     120: 10063073     	csrrc	x0, sstatus, x12
-     124: 10200073     	sret
+00000100 <resume1>:
+     100: 00000e97     	auipc	x29, 0x0
+     104: 028e8e93     	addi	x29, x29, 0x28
+     108: 00000617     	auipc	x12, 0x0
+     10c: 01c60613     	addi	x12, x12, 0x1c
+     110: 00cfa823     	sw	x12, 0x10(x31)
+     114: 14161073     	csrrw	x0, sepc, x12
+     118: 10000613     	addi	x12, x0, 0x100
+     11c: 10063073     	csrrc	x0, sstatus, x12
+     120: 10200073     	sret
 
-00000128 <u_code>:
-     128: 00000013     	addi	x0, x0, 0x0
+00000124 <u_code>:
+     124: 00000013     	addi	x0, x0, 0x0
 
-0000012c <resume2>:
-     12c: 00000073     	ecall
+00000128 <resume2>:
+     128: 00000073     	ecall
 
-00000130 <m_handler>:
-     130: 342022f3     	csrrs	x5, mcause, x0
-     134: 00900313     	addi	x6, x0, 0x9
-     138: 02628863     	beq	x5, x6, 0x168 <finish>
-     13c: 005f2023     	sw	x5, 0x0(x30)
-     140: 34302373     	csrrs	x6, mtval, x0
-     144: 006f2223     	sw	x6, 0x4(x30)
-     148: 34102373     	csrrs	x6, mepc, x0
-     14c: 006f2423     	sw	x6, 0x8(x30)
-     150: 00cf0f13     	addi	x30, x30, 0xc
-     154: 341e9073     	csrrw	x0, mepc, x29
-     158: 00100293     	addi	x5, x0, 0x1
-     15c: 00b29293     	slli	x5, x5, 0xb
-     160: 3002a073     	csrrs	x0, mstatus, x5
-     164: 30200073     	mret
+0000012c <m_handler>:
+     12c: 342022f3     	csrrs	x5, mcause, x0
+     130: 00900313     	addi	x6, x0, 0x9
+     134: 02628663     	beq	x5, x6, 0x160 <finish>
+     138: 005f2023     	sw	x5, 0x0(x30)
+     13c: 34302373     	csrrs	x6, mtval, x0
+     140: 006f2223     	sw	x6, 0x4(x30)
+     144: 34102373     	csrrs	x6, mepc, x0
+     148: 006f2423     	sw	x6, 0x8(x30)
+     14c: 00cf0f13     	addi	x30, x30, 0xc
+     150: 341e9073     	csrrw	x0, mepc, x29
+     154: 28b01293     	bseti	x5, x0, 0xb
+     158: 3002a073     	csrrs	x0, mstatus, x5
+     15c: 30200073     	mret
 
-00000168 <finish>:
-     168: d0e002b7     	lui	x5, 0xd0e00
-     16c: 00d28293     	addi	x5, x5, 0xd
-     170: 0e5fa823     	sw	x5, 0xf0(x31)
+00000160 <finish>:
+     160: d0e002b7     	lui	x5, 0xd0e00
+     164: 00d28293     	addi	x5, x5, 0xd
+     168: 0e5fa823     	sw	x5, 0xf0(x31)
 
-00000174 <done>:
-     174: 0000006f     	jal	x0, 0x174 <done>
+0000016c <done>:
+     16c: 0000006f     	jal	x0, 0x16c <done>
 		...
 
 00000300 <stub_b>:
@@ -120,13 +118,13 @@ Disassembly of section .text:
 
 testbenches/test_ifetch.elf:	file format elf32-littleriscv
 00000000 T _start
-000000ac t s_code
-00000104 t resume1
-00000128 t u_code
-0000012c t resume2
-00000130 t m_handler
-00000168 t finish
-00000174 t done
+000000a8 t s_code
+00000100 t resume1
+00000124 t u_code
+00000128 t resume2
+0000012c t m_handler
+00000160 t finish
+0000016c t done
 00000300 t stub_b
 00000310 B __bss_end
 00000310 B __bss_start

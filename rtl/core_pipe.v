@@ -30,7 +30,7 @@ module core_pipe #(
     //ID/EX
     reg [31:0] id_ex_pc, id_ex_pc_plus4, id_ex_rs1_data, id_ex_rs2_data, id_ex_imm;
     reg [4:0] id_ex_rd, id_ex_rs1, id_ex_rs2;
-    reg [3:0] id_ex_alu_op;
+    reg [5:0] id_ex_alu_op;
     reg [2:0] id_ex_funct3;
     reg [1:0] id_ex_alu_a_sel, id_ex_wb_sel;
     reg
@@ -160,7 +160,7 @@ module core_pipe #(
 
     //ID
     wire [4:0] id_rs1, id_rs2, id_rd;
-    wire [3:0] id_alu_op;
+    wire [5:0] id_alu_op;
     wire [2:0] id_funct3, id_imm_sel;
     wire [1:0] id_alu_a_sel, id_wb_sel;
     wire id_alu_b_sel, id_reg_write, id_mem_read, id_mem_write;

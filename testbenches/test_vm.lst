@@ -7,7 +7,7 @@ Disassembly of section .text:
        0: 40000f93     	addi	x31, x0, 0x400
        4: 48000f13     	addi	x30, x0, 0x480
        8: 00000297     	auipc	x5, 0x0
-       c: 13828293     	addi	x5, x5, 0x138
+       c: 13428293     	addi	x5, x5, 0x134
       10: 30529073     	csrrw	x0, mtvec, x5
       14: 000012b7     	lui	x5, 0x1
       18: 0000b337     	lui	x6, 0xb
@@ -42,77 +42,76 @@ Disassembly of section .text:
       8c: 800002b7     	lui	x5, 0x80000
       90: 00228293     	addi	x5, x5, 0x2
       94: 18029073     	csrrw	x0, satp, x5
-      98: 00100293     	addi	x5, x0, 0x1
-      9c: 00b29293     	slli	x5, x5, 0xb
-      a0: 30029073     	csrrw	x0, mstatus, x5
-      a4: 00000297     	auipc	x5, 0x0
-      a8: 01028293     	addi	x5, x5, 0x10
-      ac: 34129073     	csrrw	x0, mepc, x5
-      b0: 30200073     	mret
+      98: 28b01293     	bseti	x5, x0, 0xb
+      9c: 30029073     	csrrw	x0, mstatus, x5
+      a0: 00000297     	auipc	x5, 0x0
+      a4: 01028293     	addi	x5, x5, 0x10
+      a8: 34129073     	csrrw	x0, mepc, x5
+      ac: 30200073     	mret
 
-000000b4 <s_code>:
-      b4: 00005537     	lui	x10, 0x5
-      b8: 00052583     	lw	x11, 0x0(x10)
-      bc: 00bfa023     	sw	x11, 0x0(x31)
-      c0: 00005537     	lui	x10, 0x5
-      c4: 0000c5b7     	lui	x11, 0xc
-      c8: bbb58593     	addi	x11, x11, -0x445
-      cc: 00b52023     	sw	x11, 0x0(x10)
-      d0: 00006537     	lui	x10, 0x6
-      d4: 00052583     	lw	x11, 0x0(x10)
-      d8: 00bfa223     	sw	x11, 0x4(x31)
-      dc: 80001537     	lui	x10, 0x80001
-      e0: 00052583     	lw	x11, 0x0(x10)
-      e4: 00bfa423     	sw	x11, 0x8(x31)
-      e8: 00006537     	lui	x10, 0x6
-      ec: 00b52023     	sw	x11, 0x0(x10)
-      f0: 00007537     	lui	x10, 0x7
-      f4: 00052583     	lw	x11, 0x0(x10)
-      f8: 00008537     	lui	x10, 0x8
-      fc: 00052583     	lw	x11, 0x0(x10)
-     100: 00040637     	lui	x12, 0x40
-     104: 10062073     	csrrs	x0, sstatus, x12
-     108: 00052583     	lw	x11, 0x0(x10)
-     10c: 00bfa623     	sw	x11, 0xc(x31)
-     110: 00003537     	lui	x10, 0x3
-     114: 01450513     	addi	x10, x10, 0x14
-     118: 000015b7     	lui	x11, 0x1
-     11c: cc758593     	addi	x11, x11, -0x339
-     120: 00b52023     	sw	x11, 0x0(x10)
-     124: 00005537     	lui	x10, 0x5
-     128: 00052583     	lw	x11, 0x0(x10)
-     12c: 00bfa823     	sw	x11, 0x10(x31)
-     130: 12000073     	sfence.vma	x0, x0
-     134: 00052583     	lw	x11, 0x0(x10)
-     138: 00bfaa23     	sw	x11, 0x14(x31)
-     13c: 00000073     	ecall
+000000b0 <s_code>:
+      b0: 00005537     	lui	x10, 0x5
+      b4: 00052583     	lw	x11, 0x0(x10)
+      b8: 00bfa023     	sw	x11, 0x0(x31)
+      bc: 00005537     	lui	x10, 0x5
+      c0: 0000c5b7     	lui	x11, 0xc
+      c4: bbb58593     	addi	x11, x11, -0x445
+      c8: 00b52023     	sw	x11, 0x0(x10)
+      cc: 00006537     	lui	x10, 0x6
+      d0: 00052583     	lw	x11, 0x0(x10)
+      d4: 00bfa223     	sw	x11, 0x4(x31)
+      d8: 80001537     	lui	x10, 0x80001
+      dc: 00052583     	lw	x11, 0x0(x10)
+      e0: 00bfa423     	sw	x11, 0x8(x31)
+      e4: 00006537     	lui	x10, 0x6
+      e8: 00b52023     	sw	x11, 0x0(x10)
+      ec: 00007537     	lui	x10, 0x7
+      f0: 00052583     	lw	x11, 0x0(x10)
+      f4: 00008537     	lui	x10, 0x8
+      f8: 00052583     	lw	x11, 0x0(x10)
+      fc: 00040637     	lui	x12, 0x40
+     100: 10062073     	csrrs	x0, sstatus, x12
+     104: 00052583     	lw	x11, 0x0(x10)
+     108: 00bfa623     	sw	x11, 0xc(x31)
+     10c: 00003537     	lui	x10, 0x3
+     110: 01450513     	addi	x10, x10, 0x14
+     114: 000015b7     	lui	x11, 0x1
+     118: cc758593     	addi	x11, x11, -0x339
+     11c: 00b52023     	sw	x11, 0x0(x10)
+     120: 00005537     	lui	x10, 0x5
+     124: 00052583     	lw	x11, 0x0(x10)
+     128: 00bfa823     	sw	x11, 0x10(x31)
+     12c: 12000073     	sfence.vma	x0, x0
+     130: 00052583     	lw	x11, 0x0(x10)
+     134: 00bfaa23     	sw	x11, 0x14(x31)
+     138: 00000073     	ecall
 
-00000140 <m_handler>:
-     140: 342022f3     	csrrs	x5, mcause, x0
-     144: 00900313     	addi	x6, x0, 0x9
-     148: 02628263     	beq	x5, x6, 0x16c <finish>
-     14c: 005f2023     	sw	x5, 0x0(x30)
-     150: 34302373     	csrrs	x6, mtval, x0
-     154: 006f2223     	sw	x6, 0x4(x30)
-     158: 008f0f13     	addi	x30, x30, 0x8
-     15c: 341022f3     	csrrs	x5, mepc, x0
-     160: 00428293     	addi	x5, x5, 0x4
-     164: 34129073     	csrrw	x0, mepc, x5
-     168: 30200073     	mret
+0000013c <m_handler>:
+     13c: 342022f3     	csrrs	x5, mcause, x0
+     140: 00900313     	addi	x6, x0, 0x9
+     144: 02628263     	beq	x5, x6, 0x168 <finish>
+     148: 005f2023     	sw	x5, 0x0(x30)
+     14c: 34302373     	csrrs	x6, mtval, x0
+     150: 006f2223     	sw	x6, 0x4(x30)
+     154: 008f0f13     	addi	x30, x30, 0x8
+     158: 341022f3     	csrrs	x5, mepc, x0
+     15c: 00428293     	addi	x5, x5, 0x4
+     160: 34129073     	csrrw	x0, mepc, x5
+     164: 30200073     	mret
 
-0000016c <finish>:
-     16c: d0e00d37     	lui	x26, 0xd0e00
-     170: 00dd0d13     	addi	x26, x26, 0xd
-     174: 0fafa823     	sw	x26, 0xf0(x31)
+00000168 <finish>:
+     168: d0e00d37     	lui	x26, 0xd0e00
+     16c: 00dd0d13     	addi	x26, x26, 0xd
+     170: 0fafa823     	sw	x26, 0xf0(x31)
 
-00000178 <done>:
-     178: 0000006f     	jal	x0, 0x178 <done>
+00000174 <done>:
+     174: 0000006f     	jal	x0, 0x174 <done>
 
 testbenches/test_vm.elf:	file format elf32-littleriscv
 00000000 T _start
-000000b4 t s_code
-00000140 t m_handler
-0000016c t finish
-00000178 t done
+000000b0 t s_code
+0000013c t m_handler
+00000168 t finish
+00000174 t done
 00000180 B __bss_end
 00000180 B __bss_start

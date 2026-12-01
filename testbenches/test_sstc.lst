@@ -9,7 +9,7 @@ Disassembly of section .text:
        8: 000fa423     	sw	x0, 0x8(x31)
        c: 00000a13     	addi	x20, x0, 0x0
       10: 00000297     	auipc	x5, 0x0
-      14: 0b428293     	addi	x5, x5, 0xb4
+      14: 0b028293     	addi	x5, x5, 0xb0
       18: 30529073     	csrrw	x0, mtvec, x5
       1c: 800002b7     	lui	x5, 0x80000
       20: 31a29073     	csrrw	x0, menvcfgh, x5
@@ -18,104 +18,103 @@ Disassembly of section .text:
       2c: 02000293     	addi	x5, x0, 0x20
       30: 3032a073     	csrrs	x0, mideleg, x5
       34: 3042a073     	csrrs	x0, mie, x5
-      38: 00100293     	addi	x5, x0, 0x1
-      3c: 00b29293     	slli	x5, x5, 0xb
-      40: 30029073     	csrrw	x0, mstatus, x5
-      44: 00000297     	auipc	x5, 0x0
-      48: 01028293     	addi	x5, x5, 0x10
-      4c: 34129073     	csrrw	x0, mepc, x5
-      50: 30200073     	mret
+      38: 28b01293     	bseti	x5, x0, 0xb
+      3c: 30029073     	csrrw	x0, mstatus, x5
+      40: 00000297     	auipc	x5, 0x0
+      44: 01028293     	addi	x5, x5, 0x10
+      48: 34129073     	csrrw	x0, mepc, x5
+      4c: 30200073     	mret
 
-00000054 <s_code>:
-      54: 00000297     	auipc	x5, 0x0
-      58: 04c28293     	addi	x5, x5, 0x4c
-      5c: 10529073     	csrrw	x0, stvec, x5
-      60: 10016073     	csrrsi	x0, sstatus, 0x2
-      64: c01022f3     	csrrs	x5, time, x0
-      68: 03228293     	addi	x5, x5, 0x32
-      6c: fff00313     	addi	x6, x0, -0x1
-      70: 14d31073     	csrrw	x0, stimecmp, x6
-      74: 15d01073     	csrrw	x0, stimecmph, x0
-      78: 14d29073     	csrrw	x0, stimecmp, x5
+00000050 <s_code>:
+      50: 00000297     	auipc	x5, 0x0
+      54: 04c28293     	addi	x5, x5, 0x4c
+      58: 10529073     	csrrw	x0, stvec, x5
+      5c: 10016073     	csrrsi	x0, sstatus, 0x2
+      60: c01022f3     	csrrs	x5, time, x0
+      64: 03228293     	addi	x5, x5, 0x32
+      68: fff00313     	addi	x6, x0, -0x1
+      6c: 14d31073     	csrrw	x0, stimecmp, x6
+      70: 15d01073     	csrrw	x0, stimecmph, x0
+      74: 14d29073     	csrrw	x0, stimecmp, x5
 
-0000007c <wait>:
-      7c: 004fa283     	lw	x5, 0x4(x31)
-      80: fe028ee3     	beq	x5, x0, 0x7c <wait>
-      84: 00000073     	ecall
-      88: 00cf8913     	addi	x18, x31, 0xc
-      8c: 14d022f3     	csrrs	x5, stimecmp, x0
-      90: 00000073     	ecall
-      94: 010f8913     	addi	x18, x31, 0x10
-      98: 14d022f3     	csrrs	x5, stimecmp, x0
-      9c: 00000073     	ecall
+00000078 <wait>:
+      78: 004fa283     	lw	x5, 0x4(x31)
+      7c: fe028ee3     	beq	x5, x0, 0x78 <wait>
+      80: 00000073     	ecall
+      84: 00cf8913     	addi	x18, x31, 0xc
+      88: 14d022f3     	csrrs	x5, stimecmp, x0
+      8c: 00000073     	ecall
+      90: 010f8913     	addi	x18, x31, 0x10
+      94: 14d022f3     	csrrs	x5, stimecmp, x0
+      98: 00000073     	ecall
 
-000000a0 <s_handler>:
-      a0: 142022f3     	csrrs	x5, scause, x0
-      a4: 005fa023     	sw	x5, 0x0(x31)
-      a8: 004fa283     	lw	x5, 0x4(x31)
-      ac: 00128293     	addi	x5, x5, 0x1
-      b0: 005fa223     	sw	x5, 0x4(x31)
-      b4: fff00293     	addi	x5, x0, -0x1
-      b8: 14d29073     	csrrw	x0, stimecmp, x5
-      bc: 15d29073     	csrrw	x0, stimecmph, x5
-      c0: 10200073     	sret
+0000009c <s_handler>:
+      9c: 142022f3     	csrrs	x5, scause, x0
+      a0: 005fa023     	sw	x5, 0x0(x31)
+      a4: 004fa283     	lw	x5, 0x4(x31)
+      a8: 00128293     	addi	x5, x5, 0x1
+      ac: 005fa223     	sw	x5, 0x4(x31)
+      b0: fff00293     	addi	x5, x0, -0x1
+      b4: 14d29073     	csrrw	x0, stimecmp, x5
+      b8: 15d29073     	csrrw	x0, stimecmph, x5
+      bc: 10200073     	sret
 
-000000c4 <m_handler>:
-      c4: 342022f3     	csrrs	x5, mcause, x0
-      c8: 00900313     	addi	x6, x0, 0x9
-      cc: 02628463     	beq	x5, x6, 0xf4 <from_s_ecall>
-      d0: 00200313     	addi	x6, x0, 0x2
-      d4: 00628663     	beq	x5, x6, 0xe0 <illegal>
-      d8: 005fa423     	sw	x5, 0x8(x31)
-      dc: 0600006f     	jal	x0, 0x13c <done>
+000000c0 <m_handler>:
+      c0: 342022f3     	csrrs	x5, mcause, x0
+      c4: 00900313     	addi	x6, x0, 0x9
+      c8: 02628463     	beq	x5, x6, 0xf0 <from_s_ecall>
+      cc: 00200313     	addi	x6, x0, 0x2
+      d0: 00628663     	beq	x5, x6, 0xdc <illegal>
+      d4: 005fa423     	sw	x5, 0x8(x31)
+      d8: 0600006f     	jal	x0, 0x138 <done>
 
-000000e0 <illegal>:
-      e0: 00592023     	sw	x5, 0x0(x18)
-      e4: 34102373     	csrrs	x6, mepc, x0
-      e8: 00430313     	addi	x6, x6, 0x4
-      ec: 34131073     	csrrw	x0, mepc, x6
-      f0: 30200073     	mret
+000000dc <illegal>:
+      dc: 00592023     	sw	x5, 0x0(x18)
+      e0: 34102373     	csrrs	x6, mepc, x0
+      e4: 00430313     	addi	x6, x6, 0x4
+      e8: 34131073     	csrrw	x0, mepc, x6
+      ec: 30200073     	mret
 
-000000f4 <from_s_ecall>:
-      f4: 001a0a13     	addi	x20, x20, 0x1
-      f8: 34102373     	csrrs	x6, mepc, x0
-      fc: 00430313     	addi	x6, x6, 0x4
-     100: 34131073     	csrrw	x0, mepc, x6
-     104: 00100313     	addi	x6, x0, 0x1
-     108: 006a0863     	beq	x20, x6, 0x118 <e1>
-     10c: 00200313     	addi	x6, x0, 0x2
-     110: 006a0863     	beq	x20, x6, 0x120 <e2>
-     114: 01c0006f     	jal	x0, 0x130 <finish>
+000000f0 <from_s_ecall>:
+      f0: 001a0a13     	addi	x20, x20, 0x1
+      f4: 34102373     	csrrs	x6, mepc, x0
+      f8: 00430313     	addi	x6, x6, 0x4
+      fc: 34131073     	csrrw	x0, mepc, x6
+     100: 00100313     	addi	x6, x0, 0x1
+     104: 006a0863     	beq	x20, x6, 0x114 <e1>
+     108: 00200313     	addi	x6, x0, 0x2
+     10c: 006a0863     	beq	x20, x6, 0x11c <e2>
+     110: 01c0006f     	jal	x0, 0x12c <finish>
 
-00000118 <e1>:
-     118: 31a01073     	csrrw	x0, menvcfgh, x0
-     11c: 30200073     	mret
+00000114 <e1>:
+     114: 31a01073     	csrrw	x0, menvcfgh, x0
+     118: 30200073     	mret
 
-00000120 <e2>:
-     120: 80000337     	lui	x6, 0x80000
-     124: 31a31073     	csrrw	x0, menvcfgh, x6
-     128: 30601073     	csrrw	x0, mcounteren, x0
-     12c: 30200073     	mret
+0000011c <e2>:
+     11c: 80000337     	lui	x6, 0x80000
+     120: 31a31073     	csrrw	x0, menvcfgh, x6
+     124: 30601073     	csrrw	x0, mcounteren, x0
+     128: 30200073     	mret
 
-00000130 <finish>:
-     130: d0e002b7     	lui	x5, 0xd0e00
-     134: 00d28293     	addi	x5, x5, 0xd
-     138: 0e5fa823     	sw	x5, 0xf0(x31)
+0000012c <finish>:
+     12c: d0e002b7     	lui	x5, 0xd0e00
+     130: 00d28293     	addi	x5, x5, 0xd
+     134: 0e5fa823     	sw	x5, 0xf0(x31)
 
-0000013c <done>:
-     13c: 0000006f     	jal	x0, 0x13c <done>
+00000138 <done>:
+     138: 0000006f     	jal	x0, 0x138 <done>
 
 testbenches/test_sstc.elf:	file format elf32-littleriscv
 00000000 T _start
-00000054 t s_code
-0000007c t wait
-000000a0 t s_handler
-000000c4 t m_handler
-000000e0 t illegal
-000000f4 t from_s_ecall
-00000118 t e1
-00000120 t e2
-00000130 t finish
-0000013c t done
+00000050 t s_code
+00000078 t wait
+0000009c t s_handler
+000000c0 t m_handler
+000000dc t illegal
+000000f0 t from_s_ecall
+00000114 t e1
+0000011c t e2
+0000012c t finish
+00000138 t done
 00000140 B __bss_end
 00000140 B __bss_start
