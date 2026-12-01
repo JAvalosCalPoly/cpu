@@ -1,12 +1,12 @@
 # test_ids.S: misa, mvendorid, marchid, mimpid, mhartid
 # results at 0x400 + 4*n, DONE marker at [60]
 #
-# [0] misa                    -> 40141101
+# [0] misa                    -> 40141103
 # [1] mvendorid               -> 0
 # [2] marchid                 -> 0
 # [3] mimpid                  -> 0
 # [4] mhartid                 -> 0
-# [5] csrw misa, then read    -> 40141101 (WARL: ignored)
+# [5] csrw misa, then read    -> 40141103 (WARL: ignored)
 # [6] csrw mhartid            -> 2 (illegal: read-only)
 # [7] unexpected trap         -> 0
 # [60] DONE

@@ -49,12 +49,12 @@ module top_pipe_ids_tb;
             fail = fail + 1;
         end else $display("DONE after %0d cycles", cycles);
 
-        check(0, 32'h4014_1101, "misa");
+        check(0, 32'h4014_1103, "misa");
         check(1, 32'd0, "mvendorid");
         check(2, 32'd0, "marchid");
         check(3, 32'd0, "mimpid");
         check(4, 32'd0, "mhartid");
-        check(5, 32'h4014_1101, "misa write ignored");
+        check(5, 32'h4014_1103, "misa write ignored");
         check(6, 32'd2, "csrw mhartid traps");
         check(7, 32'd0, "no unexpected trap");
         check(60, 32'hD0E0_000D, "DONE marker");

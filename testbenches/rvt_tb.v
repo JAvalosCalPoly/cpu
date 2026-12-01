@@ -28,7 +28,7 @@ module rvt_tb;
     `define RESULT dut.u_memory.mem[4092]
 
     integer cycles = 0;
-    reg [255:0] hex;
+    reg [8*64-1:0] hex;  // up to 64 chars
 
     initial begin
         if (!$value$plusargs("hex=%s", hex)) begin

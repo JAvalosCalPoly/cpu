@@ -184,7 +184,7 @@ module csr (
             MENVCFGH: dst = {menvcfgh_stce, 31'b0};
             STIMECMP: dst = stimecmp[31:0];
             STIMECMPH:dst = stimecmp[63:32];
-            MISA:     dst = 32'h4014_1101;
+            MISA:     dst = 32'h4014_1103;
             MVENDORID, MARCHID, MIMPID, MHARTID: dst = 32'b0;  // non-commercial, 1 hart
             default:  dst = 32'b0;
         endcase
