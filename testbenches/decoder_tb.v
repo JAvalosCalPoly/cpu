@@ -70,6 +70,33 @@ module decoder_tb;
 
     integer pass = 0, fail = 0;
 
+    task check(input [31:0] i, input [19:0] exp, input ill, input [8*16:1] name);
+        begin
+            instr = i;
+            #10;
+            if (ctrl !== exp || illegal !== ill) begin
+                $display("FAIL: %0s ctrl = %b illegal = %b", name, ctrl, illegal);
+                fail = fail + 1;
+            end else begin
+                $display("PASS: %0s", name);
+                pass = pass + 1;
+            end
+        end
+    endtask
+    task check_ill(input [31:0] i, input [8*16:1] name);
+        begin
+            instr = i;
+            #10;
+            if (illegal !== 1) begin
+                $display("FAIL: %0s not illegal", name);
+                fail = fail + 1;
+            end else begin
+                $display("PASS: %0s illegal", name);
+                pass = pass + 1;
+            end
+        end
+    endtask
+
     initial begin
         $dumpfile("decoder.vcd");
         $dumpvars(0, decoder_tb);
@@ -475,6 +502,48 @@ module decoder_tb;
             $display("PASS: addi 0x81 not amo");
             pass = pass + 1;
         end
+	// B + Zicond
+        check(32'h4020_F1B3, 20'b1_000_00_0_001111_0_0_00_0_0_0, 0, "andn");
+        check(32'h4020_E1B3, 20'b1_000_00_0_001110_0_0_00_0_0_0, 0, "orn");
+        check(32'h4020_C1B3, 20'b1_000_00_0_001100_0_0_00_0_0_0, 0, "xnor");
+        check(32'h0800_C1B3, 20'b1_000_00_0_111010_0_0_00_0_0_0, 0, "zext.h");
+        check(32'h0A20_C1B3, 20'b1_000_00_0_101010_0_0_00_0_0_0, 0, "min");
+        check(32'h0A20_D1B3, 20'b1_000_00_0_101011_0_0_00_0_0_0, 0, "minu");
+        check(32'h0A20_E1B3, 20'b1_000_00_0_101110_0_0_00_0_0_0, 0, "max");
+        check(32'h0A20_F1B3, 20'b1_000_00_0_101111_0_0_00_0_0_0, 0, "maxu");
+        check(32'h0E20_D1B3, 20'b1_000_00_0_011011_0_0_00_0_0_0, 0, "czero.eqz");
+        check(32'h0E20_F1B3, 20'b1_000_00_0_011111_0_0_00_0_0_0, 0, "czero.nez");
+        check(32'h2020_A1B3, 20'b1_000_00_0_000010_0_0_00_0_0_0, 0, "sh1add");
+        check(32'h2020_C1B3, 20'b1_000_00_0_000100_0_0_00_0_0_0, 0, "sh2add");
+        check(32'h2020_E1B3, 20'b1_000_00_0_000110_0_0_00_0_0_0, 0, "sh3add");
+        check(32'h2820_91B3, 20'b1_000_00_0_010010_0_0_00_0_0_0, 0, "bset");
+        check(32'h4820_91B3, 20'b1_000_00_0_010111_0_0_00_0_0_0, 0, "bclr");
+        check(32'h4820_D1B3, 20'b1_000_00_0_100110_0_0_00_0_0_0, 0, "bext");
+        check(32'h6820_91B3, 20'b1_000_00_0_010000_0_0_00_0_0_0, 0, "binv");
+        check(32'h6020_91B3, 20'b1_000_00_0_100100_0_0_00_0_0_0, 0, "rol");
+        check(32'h6020_D1B3, 20'b1_000_00_0_100101_0_0_00_0_0_0, 0, "ror");
+        check(32'h6000_9193, 20'b1_000_00_1_110000_0_0_00_0_0_0, 0, "clz");
+        check(32'h6010_9193, 20'b1_000_00_1_110001_0_0_00_0_0_0, 0, "ctz");
+        check(32'h6020_9193, 20'b1_000_00_1_110010_0_0_00_0_0_0, 0, "cpop");
+        check(32'h6040_9193, 20'b1_000_00_1_111000_0_0_00_0_0_0, 0, "sext.b");
+        check(32'h6050_9193, 20'b1_000_00_1_111001_0_0_00_0_0_0, 0, "sext.h");
+        check(32'h2850_9193, 20'b1_000_00_1_010010_0_0_00_0_0_0, 0, "bseti");
+        check(32'h4850_9193, 20'b1_000_00_1_010111_0_0_00_0_0_0, 0, "bclri");
+        check(32'h6850_9193, 20'b1_000_00_1_010000_0_0_00_0_0_0, 0, "binvi");
+        check(32'h4850_D193, 20'b1_000_00_1_100110_0_0_00_0_0_0, 0, "bexti");
+        check(32'h6050_D193, 20'b1_000_00_1_100101_0_0_00_0_0_0, 0, "rori");
+        check(32'h2870_D193, 20'b1_000_00_1_111011_0_0_00_0_0_0, 0, "orc.b");
+        check(32'h6980_D193, 20'b1_000_00_1_111100_0_0_00_0_0_0, 0, "rev8");
+
+        // near-misses: illegal
+        check_ill(32'h0C20_E1B3, "max f7 0000110");
+        check_ill(32'h6030_9193, "clz rs2=00011");
+        check_ill(32'h2880_D193, "orc.b rs2=01000");
+        check_ill(32'h0820_C1B3, "zext.h rs2=x2");
+        check_ill(32'h6250_D193, "rori imm[5]=1");
+        check_ill(32'h6990_D193, "rev8 rs2=11001");
+        check_ill(32'h0E20_E1B3, "czero f3=110");
+        check_ill(32'h2020_B1B3, "sh1add f3=011");
 
         // fence  (MISC-MEM: a no-op on this CPU)
         instr = 32'h0FF0_000F;
