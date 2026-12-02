@@ -21,6 +21,5 @@ module next_pc #(
 );
     assign redirect = (branch && branch_taken) || jal || jalr;
     assign pc_next = jalr ? jalr_target : redirect ? branch_target : pc_plus4;
-    assign fetch_addr = rst ? RESET_PC : mem_trap ? trap_target :
-                        redirect ? pc_next : hold ? pc : pc_next;
+    assign fetch_addr = rst ? RESET_PC : mem_trap ? trap_target : redirect ? pc_next : hold ? pc : pc_next;
 endmodule

@@ -37,16 +37,16 @@ module top_pipe_atomic_tb;
 
         #10 rst = 0;
 
-        while (`SIG(60) !== 32'hD0E0_000D && cycles < 4000) begin
+        while (
+        `SIG(60)
+        !== 32'hD0E0_000D && cycles < 4000) begin
             @(posedge clk);
             cycles = cycles + 1;
         end
         #1;
 
-        if (cycles >= 4000)
-            $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
-        else
-            $display("DONE after %0d cycles", cycles);
+        if (cycles >= 4000) $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
+        else $display("DONE after %0d cycles", cycles);
 
         check(0, 32'h0000_000C, "amoadd rd");
         check(1, 32'h0000_0013, "amoadd mem");

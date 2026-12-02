@@ -38,7 +38,9 @@ module top_pipe_ids_tb;
 
         #10 rst = 0;
 
-        while (`SIG(60) !== 32'hD0E0_000D && cycles < 4000) begin
+        while (
+        `SIG(60)
+        !== 32'hD0E0_000D && cycles < 4000) begin
             @(posedge clk);
             cycles = cycles + 1;
         end

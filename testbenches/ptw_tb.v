@@ -44,8 +44,8 @@ module ptw_tb;
     integer k, cycles;
 
     // one walk, check result
-    task walk(input [19:0] v, input exp_fault, input [21:0] exp_ppn, input [7:0] exp_flags,
-              input exp_mega, input [8*32-1:0] name);
+    task walk(input [19:0] v, input exp_fault, input [21:0] exp_ppn, input [7:0] exp_flags, input exp_mega,
+              input [8*32-1:0] name);
         begin
             vpn   = v;
             start = 1;
@@ -68,8 +68,8 @@ module ptw_tb;
                     name, v, fault, ppn, flags, mega, exp_fault, exp_ppn, exp_flags, exp_mega);
                 fail = fail + 1;
             end else begin
-                $display("PASS: %0s: vpn=%h => fault=%b ppn=%h mega=%b (%0d cycles)", name, v,
-                         fault, ppn, mega, cycles);
+                $display("PASS: %0s: vpn=%h => fault=%b ppn=%h mega=%b (%0d cycles)", name, v, fault, ppn,
+                         mega, cycles);
                 pass = pass + 1;
             end
             @(posedge clk);

@@ -51,8 +51,7 @@ module top_pipe_timer_tb;
         end
         #1;
 
-        if (cycles >= 3000)
-            $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
+        if (cycles >= 3000) $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
         else $display("DONE after %0d cycles", cycles);
 
         // bus

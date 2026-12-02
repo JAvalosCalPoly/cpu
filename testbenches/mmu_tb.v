@@ -86,8 +86,7 @@ module mmu_tb;
                     name, v, pa, fault, cycles, exp_pa, exp_fault, exp_walk);
                 fail = fail + 1;
             end else begin
-                $display("PASS: %0s: va=%h => pa=%h fault=%b (%0d stall cycles)", name, v, pa,
-                         fault, cycles);
+                $display("PASS: %0s: va=%h => pa=%h fault=%b (%0d stall cycles)", name, v, pa, fault, cycles);
                 pass = pass + 1;
             end
             @(posedge clk);  // instr leaves EX
@@ -120,8 +119,8 @@ module mmu_tb;
                     name, v, i_pa, i_fault, cycles, exp_pa, exp_fault, exp_walk);
                 fail = fail + 1;
             end else begin
-                $display("PASS: %0s: va=%h => i_pa=%h i_fault=%b (%0d cycles)", name, v, i_pa,
-                         i_fault, cycles);
+                $display("PASS: %0s: va=%h => i_pa=%h i_fault=%b (%0d cycles)", name, v, i_pa, i_fault,
+                         cycles);
                 pass = pass + 1;
             end
             @(posedge clk);
@@ -172,8 +171,7 @@ module mmu_tb;
         #12 rst = 0;  // off the clock edge
 
         access (2'b11, 0, 32'h00401234, 0, 32'h00401234, 0, "M: no translation");
-        access (2'b01, 0, 32'h00401234, 1, 32'h0, 1,
-                "S load user page, SUM=0");  // walk ok, then perm fault
+        access (2'b01, 0, 32'h00401234, 1, 32'h0, 1, "S load user page, SUM=0");  // walk ok, then perm fault
         if (first_addr !== 32'h0040_0004) begin
             $display("FAIL: first walk read %h, expected 00400004 (root[1])", first_addr);
             fail = fail + 1;
@@ -232,7 +230,7 @@ module mmu_tb;
         i_req = 1;
         d_done = -1;
         i_done = -1;
-                for (k = 0; k < 30 && (d_done < 0 || i_done < 0); k = k + 1) begin
+        for (k = 0; k < 30 && (d_done < 0 || i_done < 0); k = k + 1) begin
             #1;
             if (d_done < 0 && !stall) begin
                 d_done = k;
@@ -244,8 +242,7 @@ module mmu_tb;
         end
         if (d_done < 0 || i_done < 0 || !(d_done < i_done) || d_pa !== 32'h00200234 ||
             i_pa !== 32'h00300010) begin
-            $display("FAIL: D+I miss: d_done=%0d i_done=%0d pa=%h i_pa=%h", d_done, i_done, pa,
-                     i_pa);
+            $display("FAIL: D+I miss: d_done=%0d i_done=%0d pa=%h i_pa=%h", d_done, i_done, pa, i_pa);
             fail = fail + 1;
         end else begin
             $display("PASS: D+I miss: D done at %0d, then I at %0d", d_done, i_done);

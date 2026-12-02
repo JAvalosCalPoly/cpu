@@ -39,8 +39,7 @@ module top_pipe #(
         is_timer_r <= is_timer;
         is_uart_r  <= is_uart;
     end
-    assign mem_rdata = is_timer_r ? timer_rdata :
-                   is_uart_r  ? uart_rdata  : ram_rdata; // last cycle's device
+    assign mem_rdata = is_timer_r ? timer_rdata : is_uart_r ? uart_rdata : ram_rdata;  // last cycle's device
     assign store = mem_write;
     assign store_data = mem_wdata;
     assign rx_pop = load_commit && (commit_addr == 32'h1000_0004);  // rx load retired

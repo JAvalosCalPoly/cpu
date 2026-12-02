@@ -72,7 +72,7 @@ module atomic_unit (
 
     always @(posedge clk) begin
         if (rst || clear) begin
-            state  <= IDLE;
+            state <= IDLE;
         end else begin
             case (state)
                 IDLE: begin

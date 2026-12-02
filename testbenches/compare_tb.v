@@ -43,8 +43,7 @@ module compare_tb;
         a = 32'h8000_0000;
         b = 32'h7FFF_FFFF;
         #10;
-        if (lt !== 1'b1 || ltu !== 1'b0)
-            $display("FAIL: 80000000 < 7FFFFFFF: lt = %b, ltu = %b", lt, ltu);
+        if (lt !== 1'b1 || ltu !== 1'b0) $display("FAIL: 80000000 < 7FFFFFFF: lt = %b, ltu = %b", lt, ltu);
         else $display("PASS: 80000000 < 7FFFFFFF: lt = %b, ltu = %b", lt, ltu);
 
         // FFFFFFFF vs 0: signed it's -1 < 0 (true)

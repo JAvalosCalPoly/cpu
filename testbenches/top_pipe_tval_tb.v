@@ -49,8 +49,7 @@ module top_pipe_tval_tb;
         end
         #1;
 
-        if (cycles >= 2000)
-            $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
+        if (cycles >= 2000) $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
         else $display("DONE after %0d cycles", cycles);
         // illegal .word
         check(`SIG(0), 32'd2, "mcause: illegal word");

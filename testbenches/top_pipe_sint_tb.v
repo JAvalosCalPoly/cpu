@@ -49,8 +49,7 @@ module top_pipe_smode_tb;
         end
         #1;
 
-        if (cycles >= 2000)
-            $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
+        if (cycles >= 2000) $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
         else $display("DONE after %0d cycles", cycles);
         // [0] mcause, [1] mstatus, [2] scause, [3] sstatus, [4] sip, [60] DONE
         check(`SIG(0), 32'h80000007, "mcause: M timer interrupt");

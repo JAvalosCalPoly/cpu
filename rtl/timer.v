@@ -9,8 +9,7 @@ module timer (
     output wire [63:0] mtime_o
 );
 
-    localparam MTIME_LO = 16'hBFF8, MTIME_HI = 16'hBFFC,
-    MTIMECMP_LO = 16'h4000, MTIMECMP_HI = 16'h4004;
+    localparam MTIME_LO = 16'hBFF8, MTIME_HI = 16'hBFFC, MTIMECMP_LO = 16'h4000, MTIMECMP_HI = 16'h4004;
     wire [15:0] offset = addr[15:0];
 
     reg [63:0] mtime, mtimecmp;

@@ -51,8 +51,8 @@ module divider_tb;
             end
             if (result !== expected) begin
                 errors = errors + 1;
-                $display("FAIL: op=%b a=%h b=%h got %h expected %h", operation, dividend, divisor,
-                         result, expected);
+                $display("FAIL: op=%b a=%h b=%h got %h expected %h", operation, dividend, divisor, result,
+                         expected);
             end
             runs = runs + 1;
             if (cycle_count < min_cyc) min_cyc = cycle_count;

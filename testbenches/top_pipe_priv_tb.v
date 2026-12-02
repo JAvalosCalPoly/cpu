@@ -53,8 +53,7 @@ module top_pipe_priv_tb;
         end
         #1;
 
-        if (cycles >= 2000)
-            $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
+        if (cycles >= 2000) $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
         else $display("DONE after %0d cycles", cycles);
 
         // mcause per trap
@@ -64,8 +63,7 @@ module top_pipe_priv_tb;
         check(`CAUSE(3), 32'd2, "mret from U: illegal");
         check(`CAUSE(4), 32'd8, "ecall after bad mret: still U");
         // every trap came from U: MPP = 00
-        for (t = 0; t < 5; t = t + 1)
-        check(`STATUS(t), 32'h0000_0000, "mstatus in handler: MPP = U");
+        for (t = 0; t < 5; t = t + 1) check(`STATUS(t), 32'h0000_0000, "mstatus in handler: MPP = U");
         // U never changed mtvec
         for (t = 0; t < 5; t = t + 1) check(`TVEC(t), `SIG(1), "mtvec kept");
         // illegal csrr didn't write rd

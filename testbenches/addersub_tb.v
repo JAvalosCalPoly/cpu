@@ -48,8 +48,7 @@ module addersub_tb;
         b   = 32'd1;
         sub = 1'b0;
         #10;
-        if (sum !== 32'd0 || cout !== 1'b1)
-            $display("FAIL: FFFFFFFF + 1 != %h, cout = %b", sum, cout);
+        if (sum !== 32'd0 || cout !== 1'b1) $display("FAIL: FFFFFFFF + 1 != %h, cout = %b", sum, cout);
         else $display("PASS: FFFFFFFF + 1 = %h, cout = %b", sum, cout);
 
         // signed overflow: biggest positive + 1 becomes most negative
@@ -81,8 +80,7 @@ module addersub_tb;
         b   = 32'd1;
         sub = 1'b1;
         #10;
-        if (sum !== 32'hFFFF_FFFF || cout !== 1'b0)
-            $display("FAIL: 0 - 1 != %h, cout = %b", sum, cout);
+        if (sum !== 32'hFFFF_FFFF || cout !== 1'b0) $display("FAIL: 0 - 1 != %h, cout = %b", sum, cout);
         else $display("PASS: 0 - 1 = %h, cout = %b", sum, cout);
 
         $finish;

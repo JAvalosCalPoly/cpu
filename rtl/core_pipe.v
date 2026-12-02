@@ -337,7 +337,7 @@ module core_pipe #(
     wire ex_branch_taken;
     wire ex_atomic = id_ex_is_lr || id_ex_is_sc || id_ex_is_amo;
     wire div_busy, div_done;
-    wire ex_is_div = (id_ex_wb_sel == 2'b11) && id_ex_funct3[2]; // funct3[2] = 1 for div/rem, 0 for mul
+    wire ex_is_div = (id_ex_wb_sel == 2'b11) && id_ex_funct3[2];  // funct3[2] = 1 for div/rem, 0 for mul
     wire div_start = ex_is_div && !div_busy && !div_done;
     wire [31:0] div_result;
     forward_unit u_forward (
@@ -591,7 +591,7 @@ module core_pipe #(
     assign mem_wdata = id_ex_is_amo ? atom_wdata : ex_rs2;
     wire store_en = id_ex_is_amo ? atom_amo_wr : id_ex_is_sc ? atom_sc_ok : id_ex_mem_write;
     assign mem_write  = store_en && !mem_flush && !mmu_stall && !mmu_fault && !ptw_busy;  // no bad store
-    assign mem_read = ptw_busy || id_ex_mem_read || id_ex_is_amo;
+    assign mem_read   = ptw_busy || id_ex_mem_read || id_ex_is_amo;
     assign mem_funct3 = ptw_busy ? 3'b010 : id_ex_funct3;  // walker reads words
     wb_mux u_wb_mux (
         .sel(mem_wb_wb_sel),

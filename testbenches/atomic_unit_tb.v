@@ -128,12 +128,10 @@ module atomic_unit_tb;
         @(posedge clk);
         #1;
         if (busy !== 0 || amo_wr !== 1 || result !== 32'd12) begin
-            $display("FAIL: amoswap write busy = %b amo_wr = %b result = %0d", busy, amo_wr,
-                     result);
+            $display("FAIL: amoswap write busy = %b amo_wr = %b result = %0d", busy, amo_wr, result);
             fail = fail + 1;
         end else begin
-            $display("PASS: amoswap write busy = %b amo_wr = %b result = %0d", busy, amo_wr,
-                     result);
+            $display("PASS: amoswap write busy = %b amo_wr = %b result = %0d", busy, amo_wr, result);
             pass = pass + 1;
         end
 
@@ -462,12 +460,10 @@ module atomic_unit_tb;
         pa = 32'h44;
         #1;
         if (busy !== 0 || sc_ok !== 0 || result !== 32'd1) begin
-            $display("FAIL: sc 0x44 different word busy = %b sc_ok = %b result = %h", busy, sc_ok,
-                     result);
+            $display("FAIL: sc 0x44 different word busy = %b sc_ok = %b result = %h", busy, sc_ok, result);
             fail = fail + 1;
         end else begin
-            $display("PASS: sc 0x44 different word busy = %b sc_ok = %b result = %h", busy, sc_ok,
-                     result);
+            $display("PASS: sc 0x44 different word busy = %b sc_ok = %b result = %h", busy, sc_ok, result);
             pass = pass + 1;
         end
         @(posedge clk);
@@ -497,12 +493,10 @@ module atomic_unit_tb;
         pa = 32'h40;
         #1;
         if (busy !== 0 || sc_ok !== 0 || result !== 32'd1) begin
-            $display("FAIL: sc 0x40 after clear busy = %b sc_ok = %b result = %h", busy, sc_ok,
-                     result);
+            $display("FAIL: sc 0x40 after clear busy = %b sc_ok = %b result = %h", busy, sc_ok, result);
             fail = fail + 1;
         end else begin
-            $display("PASS: sc 0x40 after clear busy = %b sc_ok = %b result = %h", busy, sc_ok,
-                     result);
+            $display("PASS: sc 0x40 after clear busy = %b sc_ok = %b result = %h", busy, sc_ok, result);
             pass = pass + 1;
         end
         @(posedge clk);
@@ -519,23 +513,19 @@ module atomic_unit_tb;
         @(posedge clk);
         #1;
         if (busy !== 0 || amo_wr !== 0 || mem[10] !== 32'd21) begin
-            $display("FAIL: amo stalled edge 1 busy = %b amo_wr = %b mem[10] = %0d", busy, amo_wr,
-                     mem[10]);
+            $display("FAIL: amo stalled edge 1 busy = %b amo_wr = %b mem[10] = %0d", busy, amo_wr, mem[10]);
             fail = fail + 1;
         end else begin
-            $display("PASS: amo stalled edge 1 busy = %b amo_wr = %b mem[10] = %0d", busy, amo_wr,
-                     mem[10]);
+            $display("PASS: amo stalled edge 1 busy = %b amo_wr = %b mem[10] = %0d", busy, amo_wr, mem[10]);
             pass = pass + 1;
         end
         @(posedge clk);
         #1;
         if (busy !== 0 || amo_wr !== 0 || mem[10] !== 32'd21) begin
-            $display("FAIL: amo stalled edge 2 busy = %b amo_wr = %b mem[10] = %0d", busy, amo_wr,
-                     mem[10]);
+            $display("FAIL: amo stalled edge 2 busy = %b amo_wr = %b mem[10] = %0d", busy, amo_wr, mem[10]);
             fail = fail + 1;
         end else begin
-            $display("PASS: amo stalled edge 2 busy = %b amo_wr = %b mem[10] = %0d", busy, amo_wr,
-                     mem[10]);
+            $display("PASS: amo stalled edge 2 busy = %b amo_wr = %b mem[10] = %0d", busy, amo_wr, mem[10]);
             pass = pass + 1;
         end
 
@@ -551,12 +541,10 @@ module atomic_unit_tb;
         @(posedge clk);
         #1;
         if (busy !== 0 || amo_wr !== 1 || result !== 32'd21) begin
-            $display("FAIL: amo after go write busy = %b amo_wr = %b result = %0d", busy, amo_wr,
-                     result);
+            $display("FAIL: amo after go write busy = %b amo_wr = %b result = %0d", busy, amo_wr, result);
             fail = fail + 1;
         end else begin
-            $display("PASS: amo after go write busy = %b amo_wr = %b result = %0d", busy, amo_wr,
-                     result);
+            $display("PASS: amo after go write busy = %b amo_wr = %b result = %0d", busy, amo_wr, result);
             pass = pass + 1;
         end
         @(posedge clk);
@@ -588,12 +576,10 @@ module atomic_unit_tb;
         @(posedge clk);
         #1;
         if (busy !== 0 || amo_wr !== 1 || result !== 32'd31) begin
-            $display("FAIL: amo clear write busy = %b amo_wr = %b result = %0d", busy, amo_wr,
-                     result);
+            $display("FAIL: amo clear write busy = %b amo_wr = %b result = %0d", busy, amo_wr, result);
             fail = fail + 1;
         end else begin
-            $display("PASS: amo clear write busy = %b amo_wr = %b result = %0d", busy, amo_wr,
-                     result);
+            $display("PASS: amo clear write busy = %b amo_wr = %b result = %0d", busy, amo_wr, result);
             pass = pass + 1;
         end
         // EX held: only clear can leave WR

@@ -55,17 +55,7 @@ module decoder_tb;
     // wb_sel:    00 ALU  01 mem  10 PC+4  11 mul/div
     //
     wire [19:0] ctrl = {
-        reg_write,
-        imm_sel,
-        alu_a_sel,
-        alu_b_sel,
-        alu_op,
-        mem_read,
-        mem_write,
-        wb_sel,
-        branch,
-        jal,
-        jalr
+        reg_write, imm_sel, alu_a_sel, alu_b_sel, alu_op, mem_read, mem_write, wb_sel, branch, jal, jalr
     };
 
     integer pass = 0, fail = 0;
@@ -502,7 +492,7 @@ module decoder_tb;
             $display("PASS: addi 0x81 not amo");
             pass = pass + 1;
         end
-	// B + Zicond
+        // B + Zicond
         check(32'h4020_F1B3, 20'b1_000_00_0_001111_0_0_00_0_0_0, 0, "andn");
         check(32'h4020_E1B3, 20'b1_000_00_0_001110_0_0_00_0_0_0, 0, "orn");
         check(32'h4020_C1B3, 20'b1_000_00_0_001100_0_0_00_0_0_0, 0, "xnor");
@@ -560,8 +550,7 @@ module decoder_tb;
         instr = 32'h1200_0073;
         #10;
         if (ctrl !== 20'b0 || is_sfence !== 1 || illegal !== 0) begin
-            $display("FAIL: sfence.vma x0,x0 ctrl = %b sfence = %b illegal = %b", ctrl, is_sfence,
-                     illegal);
+            $display("FAIL: sfence.vma x0,x0 ctrl = %b sfence = %b illegal = %b", ctrl, is_sfence, illegal);
             fail = fail + 1;
         end else begin
             $display("PASS: sfence.vma x0,x0 ctrl = %b", ctrl);
@@ -572,8 +561,7 @@ module decoder_tb;
         instr = 32'h12B5_0073;
         #10;
         if (ctrl !== 20'b0 || is_sfence !== 1 || illegal !== 0) begin
-            $display("FAIL: sfence.vma a0,a1 ctrl = %b sfence = %b illegal = %b", ctrl, is_sfence,
-                     illegal);
+            $display("FAIL: sfence.vma a0,a1 ctrl = %b sfence = %b illegal = %b", ctrl, is_sfence, illegal);
             fail = fail + 1;
         end else begin
             $display("PASS: sfence.vma a0,a1 ctrl = %b", ctrl);

@@ -38,8 +38,7 @@ module top_tb;
         end
         #1;
 
-        if (cycles >= 2000)
-            $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
+        if (cycles >= 2000) $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
         else $display("DONE after %0d cycles", cycles);
 
         // arithmetic
@@ -49,18 +48,15 @@ module top_tb;
         else $display("PASS: [1] sub  12 - 5 = 7 = %h", `SIG(1));
         if (`SIG(2) !== 32'hFFFF_FFFE) $display("FAIL: [2] sub  5 - 7 = -2, got %h", `SIG(2));
         else $display("PASS: [2] sub  5 - 7 = -2 = %h", `SIG(2));
-        if (`SIG(3) !== 32'hFFFF_F800)
-            $display("FAIL: [3] addi -2 + -2046 = -2048, got %h", `SIG(3));
+        if (`SIG(3) !== 32'hFFFF_F800) $display("FAIL: [3] addi -2 + -2046 = -2048, got %h", `SIG(3));
         else $display("PASS: [3] addi -2 + -2046 = -2048 = %h", `SIG(3));
 
         // lui / auipc
         if (`SIG(4) !== 32'h1234_5678) $display("FAIL: [4] lui + addi = 12345678, got %h", `SIG(4));
         else $display("PASS: [4] lui + addi = 12345678 = %h", `SIG(4));
-        if (`SIG(5) !== 32'h7FFF_FFFF)
-            $display("FAIL: [5] lui 80000000 + addi -1, got %h", `SIG(5));
+        if (`SIG(5) !== 32'h7FFF_FFFF) $display("FAIL: [5] lui 80000000 + addi -1, got %h", `SIG(5));
         else $display("PASS: [5] lui 80000000 + addi -1 = %h", `SIG(5));
-        if (`SIG(6) !== 32'h0000_0044)
-            $display("FAIL: [6] auipc = address of here, got %h", `SIG(6));
+        if (`SIG(6) !== 32'h0000_0044) $display("FAIL: [6] auipc = address of here, got %h", `SIG(6));
         else $display("PASS: [6] auipc = address of here = %h", `SIG(6));
 
         // logic
@@ -78,11 +74,9 @@ module top_tb;
         // shifts
         if (`SIG(12) !== 32'h0000_0050) $display("FAIL: [12] slli 5 << 4, got %h", `SIG(12));
         else $display("PASS: [12] slli 5 << 4 = %h", `SIG(12));
-        if (`SIG(13) !== 32'h0000_000E)
-            $display("FAIL: [13] srli EDCBA987 >> 28, got %h", `SIG(13));
+        if (`SIG(13) !== 32'h0000_000E) $display("FAIL: [13] srli EDCBA987 >> 28, got %h", `SIG(13));
         else $display("PASS: [13] srli EDCBA987 >> 28 = %h", `SIG(13));
-        if (`SIG(14) !== 32'hFFFF_FFFE)
-            $display("FAIL: [14] srai EDCBA987 >>> 28, got %h", `SIG(14));
+        if (`SIG(14) !== 32'hFFFF_FFFE) $display("FAIL: [14] srai EDCBA987 >>> 28, got %h", `SIG(14));
         else $display("PASS: [14] srai EDCBA987 >>> 28 = %h", `SIG(14));
         if (`SIG(15) !== 32'h0000_0280) $display("FAIL: [15] sll 5 << 7, got %h", `SIG(15));
         else $display("PASS: [15] sll 5 << 7 = %h", `SIG(15));
@@ -110,42 +104,33 @@ module top_tb;
         else $display("PASS: [24] lh = %h", `SIG(24));
         if (`SIG(25) !== 32'h0000_8081) $display("FAIL: [25] lhu, got %h", `SIG(25));
         else $display("PASS: [25] lhu = %h", `SIG(25));
-        if (`SIG(26) !== 32'h8081_7F02)
-            $display("FAIL: [26] lw then addi (load-use), got %h", `SIG(26));
+        if (`SIG(26) !== 32'h8081_7F02) $display("FAIL: [26] lw then addi (load-use), got %h", `SIG(26));
         else $display("PASS: [26] lw then addi (load-use) = %h", `SIG(26));
         if (`SIG(27) !== 32'h0007_0501) $display("FAIL: [27] sb + sh then lw, got %h", `SIG(27));
         else $display("PASS: [27] sb + sh then lw = %h", `SIG(27));
 
         // branches and loop
-        if (`SIG(28) !== 32'h0000_0007)
-            $display("FAIL: [28] branches (1 + 2 + 4), got %h", `SIG(28));
+        if (`SIG(28) !== 32'h0000_0007) $display("FAIL: [28] branches (1 + 2 + 4), got %h", `SIG(28));
         else $display("PASS: [28] branches (1 + 2 + 4) = %h", `SIG(28));
-        if (`SIG(29) !== 32'h0000_0037)
-            $display("FAIL: [29] loop sum 1..10 = 55, got %h", `SIG(29));
+        if (`SIG(29) !== 32'h0000_0037) $display("FAIL: [29] loop sum 1..10 = 55, got %h", `SIG(29));
         else $display("PASS: [29] loop sum 1..10 = 55 = %h", `SIG(29));
 
         // jal / jalr
-        if (`SIG(30) !== 32'h0000_002A)
-            $display("FAIL: [30] jal/jalr double(21) = 42, got %h", `SIG(30));
+        if (`SIG(30) !== 32'h0000_002A) $display("FAIL: [30] jal/jalr double(21) = 42, got %h", `SIG(30));
         else $display("PASS: [30] jal/jalr double(21) = 42 = %h", `SIG(30));
-        if (`SIG(31) !== 32'h0000_0054)
-            $display("FAIL: [31] jal/jalr double(42) = 84, got %h", `SIG(31));
+        if (`SIG(31) !== 32'h0000_0054) $display("FAIL: [31] jal/jalr double(42) = 84, got %h", `SIG(31));
         else $display("PASS: [31] jal/jalr double(42) = 84 = %h", `SIG(31));
-        if (`SIG(32) !== 32'h0000_017C)
-            $display("FAIL: [32] jal return address = ret2, got %h", `SIG(32));
+        if (`SIG(32) !== 32'h0000_017C) $display("FAIL: [32] jal return address = ret2, got %h", `SIG(32));
         else $display("PASS: [32] jal return address = ret2 = %h", `SIG(32));
 
         // M extension
         if (`SIG(33) !== 32'hFFFF_FFD6) $display("FAIL: [33] mul 6 * -7, got %h", `SIG(33));
         else $display("PASS: [33] mul 6 * -7 = %h", `SIG(33));
-        if (`SIG(34) !== 32'h4000_0000)
-            $display("FAIL: [34] mulh 80000000 * 80000000, got %h", `SIG(34));
+        if (`SIG(34) !== 32'h4000_0000) $display("FAIL: [34] mulh 80000000 * 80000000, got %h", `SIG(34));
         else $display("PASS: [34] mulh 80000000 * 80000000 = %h", `SIG(34));
-        if (`SIG(35) !== 32'hFFFF_FFFE)
-            $display("FAIL: [35] mulhu FFFFFFFF * FFFFFFFF, got %h", `SIG(35));
+        if (`SIG(35) !== 32'hFFFF_FFFE) $display("FAIL: [35] mulhu FFFFFFFF * FFFFFFFF, got %h", `SIG(35));
         else $display("PASS: [35] mulhu FFFFFFFF * FFFFFFFF = %h", `SIG(35));
-        if (`SIG(36) !== 32'hFFFF_FFFF)
-            $display("FAIL: [36] mulhsu -1 * FFFFFFFF, got %h", `SIG(36));
+        if (`SIG(36) !== 32'hFFFF_FFFF) $display("FAIL: [36] mulhsu -1 * FFFFFFFF, got %h", `SIG(36));
         else $display("PASS: [36] mulhsu -1 * FFFFFFFF = %h", `SIG(36));
         if (`SIG(37) !== 32'hFFFF_FFFD) $display("FAIL: [37] div -20 / 6, got %h", `SIG(37));
         else $display("PASS: [37] div -20 / 6 = %h", `SIG(37));
@@ -163,8 +148,7 @@ module top_tb;
         else $display("PASS: [43] div 80000000 / -1 = %h", `SIG(43));
 
         // fibonacci, x0, done
-        if (`SIG(44) !== 32'h0000_1A6D)
-            $display("FAIL: [44] fibonacci fib(20) = 6765, got %h", `SIG(44));
+        if (`SIG(44) !== 32'h0000_1A6D) $display("FAIL: [44] fibonacci fib(20) = 6765, got %h", `SIG(44));
         else $display("PASS: [44] fibonacci fib(20) = 6765 = %h", `SIG(44));
         if (`SIG(45) !== 32'h0000_0000) $display("FAIL: [45] x0 stays 0, got %h", `SIG(45));
         else $display("PASS: [45] x0 stays 0 = %h", `SIG(45));

@@ -17,8 +17,7 @@ module pte_check_tb;
     );
     integer pass = 0, fail = 0;
 
-    task row(input [1:0] p, input [1:0] a, input s, input m, input [7:0] f, input exp,
-             input [8*32-1:0] name);
+    task row(input [1:0] p, input [1:0] a, input s, input m, input [7:0] f, input exp, input [8*32-1:0] name);
         begin
             priv  = p;
             acc   = a;
@@ -27,13 +26,12 @@ module pte_check_tb;
             flags = f;
             #1;  // wait for combinational logic to settle
             if (fault !== exp) begin
-                $display(
-                    "FAIL: %0s: priv=%b acc=%b sum=%b mxr=%b flags=%b => fault=%b, expected %b",
-                    name, p, a, s, m, f, fault, exp);
+                $display("FAIL: %0s: priv=%b acc=%b sum=%b mxr=%b flags=%b => fault=%b, expected %b", name,
+                         p, a, s, m, f, fault, exp);
                 fail = fail + 1;
             end else begin
-                $display("PASS: %0s: priv=%b acc=%b sum=%b mxr=%b flags=%b => fault=%b", name, p,
-                         a, s, m, f, fault);
+                $display("PASS: %0s: priv=%b acc=%b sum=%b mxr=%b flags=%b => fault=%b", name, p, a, s, m, f,
+                         fault);
                 pass = pass + 1;
             end
         end

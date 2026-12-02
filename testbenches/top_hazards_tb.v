@@ -58,8 +58,7 @@ module top_hazards_tb;
         $monitoroff;  // stop printing so the results are easy to read
 `endif
 
-        if (cycles >= 2000)
-            $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
+        if (cycles >= 2000) $display("FAIL: never reached DONE (timed out after %0d cycles)", cycles);
         else $display("DONE after %0d cycles", cycles);
 
         // array loops
@@ -73,8 +72,7 @@ module top_hazards_tb;
         else $display("PASS: [3] negatives = 2 = %h", `SIG(3));
         if (`SIG(4) !== 32'hFFFF_FFFD) $display("FAIL: [4] max (unsigned) = -3, got %h", `SIG(4));
         else $display("PASS: [4] max (unsigned) = -3 = %h", `SIG(4));
-        if (`SIG(5) !== 32'h0000_C4E0)
-            $display("FAIL: [5] product (no 0s) = 50400, got %h", `SIG(5));
+        if (`SIG(5) !== 32'h0000_C4E0) $display("FAIL: [5] product (no 0s) = 50400, got %h", `SIG(5));
         else $display("PASS: [5] product (no 0s) = 50400 = %h", `SIG(5));
 
         // div / rem
