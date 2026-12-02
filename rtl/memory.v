@@ -11,6 +11,7 @@ module memory #(
     input  wire        mem_write,
     input  wire        mem_read,
     input  wire [ 2:0] mem_funct3,
+    input  wire        instr_en,    // 0: hold instr
     output reg  [31:0] instr,
     output reg  [31:0] mem_rdata
 );
@@ -31,7 +32,7 @@ module memory #(
 
     // assign instr = mem[instr_addr[ADDR_BITS+1:2]]; // word-aligned
     always @(posedge clk) begin
-        instr <= mem[instr_addr[ADDR_BITS+1:2]];
+        if (instr_en) instr <= mem[instr_addr[ADDR_BITS+1:2]];
     end
 
     always @(posedge clk) begin

@@ -18,6 +18,8 @@ module csr_tb;
     wire sum_o, mxr_o;
     reg [63:0] mtime;  // Sstc compare
     reg [31:0] count;
+    reg [11:1] hpm_ev;
+    reg [ 1:0] hpm_flush;
     csr dut (
         .clk(clk),
         .rst(rst),
@@ -32,6 +34,8 @@ module csr_tb;
         .trap_val(32'd0),  // to mtval
         .mret(mret),
         .sret(1'b0),
+        .hpm_ev(hpm_ev),
+        .hpm_flush(hpm_flush),
         .trap_vec_o(trap_vec_o),
         .mepc_o(mepc_o),
         .sepc_o(sepc_o),
@@ -132,6 +136,8 @@ module csr_tb;
         mtime = 64'd0;
         pass = 0;
         fail = 0;
+        hpm_ev = 0;
+        hpm_flush = 0;
         #12 rst = 0;  // off the clock edge
         // op: 01 W, 10 S, 11 C
         // mstatus: 12:11 MPP, 8 SPP, 7 MPIE, 5 SPIE, 3 MIE, 1 SIE
@@ -305,6 +311,12 @@ module csr_tb;
         #1;
         check(dst, 32'h0, "mhpmevent31 reads 0");
         check(valid, 1'b1, "mhpmevent31 legal");
+        // ---- counteren widths ----
+        wr(12'h306, 32'h0);  // known start
+        run(12'h306, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h0, 32'h7FF);  // mcounteren: bits 0-10
+        run(12'h306, 2'b01, 32'h0, 1'b1, 32'h7FF, 32'h0);  // back to 0
+        run(12'h106, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h0, 32'h7FF);  // scounteren: bits 0-10
+        run(12'h106, 2'b01, 32'h0, 1'b1, 32'h7FF, 32'h0);  // back to 0
         // access from S: needs STCE and TM
         wr(12'h31A, 32'h80000000);  // STCE = 1
         wr(12'h306, 32'h00000002);  // mcounteren.TM = 1
@@ -346,6 +358,124 @@ module csr_tb;
         #1;
         check(valid, 1'b0, "U stimecmp: blocked");
         do_trap(32'h00000100, 32'd11);  // back to M
+        wr(12'hB04, 32'h0000ABCD);  // mhpmcounter4
+        wr(12'hB84, 32'h00000012);  // mhpmcounter4h
+        addr = 12'hC04;
+        #1;
+        check(dst, 32'hABCD, "hpmcounter4 = mhpmcounter4");
+        check(valid, 1'b1, "hpmcounter4 in M");
+        addr = 12'hC84;
+        #1;
+        check(dst, 32'h12, "hpmcounter4h");
+        addr = 12'hC0B;
+        #1;
+        check(dst, 32'h0, "hpmcounter11 reads 0");
+        check(valid, 1'b1, "hpmcounter11 legal in M");
+        addr = 12'hC04;
+        op   = 2'b01;
+        we   = 1;
+        #1;
+        check(valid, 1'b0, "hpmcounter4 write illegal");
+        we = 0;
+        // S: needs mcounteren bit
+        wr(12'h306, 32'h0);
+        wr(12'h300, 32'h00000800);  // MPP = S
+        do_mret;
+        addr = 12'hC04;
+        #1;
+        check(valid, 1'b0, "S hpmcounter4, HPM4=0");
+        do_trap(32'h100, 32'd11);
+        wr(12'h306, 32'h00000010);  // mcounteren.HPM4
+        wr(12'h300, 32'h00000800);
+        do_mret;
+        addr = 12'hC04;
+        #1;
+        check(valid, 1'b1, "S hpmcounter4, HPM4=1");
+        addr = 12'hC05;
+        #1;
+        check(valid, 1'b0, "S hpmcounter5, HPM5=0");
+        // U: needs both
+        do_trap(32'h100, 32'd11);
+        wr(12'h300, 32'h00000000);  // MPP = U
+        do_mret;
+        addr = 12'hC04;
+        #1;
+        check(valid, 1'b0, "U hpmcounter4, sHPM4=0");
+        do_trap(32'h100, 32'd11);
+        wr(12'h106, 32'h00000010);  // scounteren.HPM4
+        wr(12'h300, 32'h00000000);
+        do_mret;
+        addr = 12'hC04;
+        #1;
+        check(valid, 1'b1, "U hpmcounter4, both set");
+        do_trap(32'h100, 32'd11);  // back to M
+        wr(12'h306, 32'h0);
+        wr(12'h106, 32'h0);
+        wr(12'h323, 32'd1);  // hpm3 counts code 1
+        wr(12'hB03, 32'd0);
+        wr(12'hB83, 32'd0);
+        hpm_ev[1] = 1;
+        repeat (5) @(posedge clk);
+        #1;
+        hpm_ev[1] = 0;
+        addr = 12'hB03;
+        #1;
+        check(dst, 32'd5, "hpm3 +5 on code 1");
+        wr(12'h320, 32'h8);  // inhibit HPM3
+        hpm_ev[1] = 1;
+        repeat (5) @(posedge clk);
+        #1;
+        hpm_ev[1] = 0;
+        addr = 12'hB03;
+        #1;
+        check(dst, 32'd5, "hpm3 frozen by inhibit");
+        wr(12'h320, 32'h0);
+        wr(12'h324, 32'd7);  // hpm4 counts flushes
+        wr(12'hB04, 32'd0);
+        hpm_flush = 2;
+        repeat (3) @(posedge clk);
+        #1;
+        hpm_flush = 0;
+        addr = 12'hB04;
+        #1;
+        check(dst, 32'd6, "hpm4 +2 x3 on flush");
+        wr(12'h325, 32'd0);  // hpm5: code 0
+        wr(12'hB05, 32'd0);
+        wr(12'h326, 32'd20);  // hpm6: unused code
+        wr(12'hB06, 32'd0);
+        hpm_ev = 11'h7FF;
+        hpm_flush = 3;
+        repeat (4) @(posedge clk);
+        #1;
+        hpm_ev = 0;
+        hpm_flush = 0;
+        addr = 12'hB05;
+        #1;
+        check(dst, 32'd0, "hpm5 code 0 never counts");
+        addr = 12'hB06;
+        #1;
+        check(dst, 32'd0, "hpm6 code 20 never counts");
+        hpm_ev[1] = 1;
+        wr(12'hB03, 32'd100);  // write while event fires
+        addr = 12'hB03;
+        #1;
+        check(dst, 32'd100, "write beats count");
+        @(posedge clk);
+        #1;
+        check(dst, 32'd101, "then counts on");
+        hpm_ev[1] = 0;
+        wr(12'hB03, 32'hFFFFFFFF);  // carry into hi
+        wr(12'hB83, 32'h0);
+        hpm_ev[1] = 1;
+        @(posedge clk);
+        #1;
+        hpm_ev[1] = 0;
+        addr = 12'hB03;
+        #1;
+        check(dst, 32'h0, "hpm3 lo wraps");
+        addr = 12'hB83;
+        #1;
+        check(dst, 32'h1, "hpm3 hi carries");
         $display("CSR testbench finished: %0d passed / %0d failed", pass, fail);
         $finish;
     end

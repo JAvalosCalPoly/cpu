@@ -20,6 +20,7 @@ module top_pipe #(
     wire [31:0] mem_addr, mem_wdata, mem_rdata;
     wire mem_write, mem_read;
     wire [2:0] mem_funct3;
+    wire       instr_en;
 
     // address decode
     wire       is_timer = (mem_addr[31:16] == 16'h0200);  // timer at 0x0200_xxxx
@@ -60,7 +61,8 @@ module top_pipe #(
         .timer_irq  (timer_irq),
         .mtime      (mtime),
         .load_commit(load_commit),
-        .commit_addr(commit_addr)
+        .commit_addr(commit_addr),
+        .instr_en   (instr_en)
     );
 
     memory #(
@@ -74,6 +76,7 @@ module top_pipe #(
         .mem_write (mem_write && is_ram),
         .mem_read  (mem_read),
         .mem_funct3(mem_funct3),
+        .instr_en  (instr_en),
         .instr     (instr),
         .mem_rdata (ram_rdata)
     );

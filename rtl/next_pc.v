@@ -15,11 +15,12 @@ module next_pc #(
     input  wire [31:0] branch_target,
     input  wire [31:0] jalr_target,
     input  wire [31:0] trap_target,
+    input  wire        retry,          // itlb miss: fetch pc again
     output wire        redirect,
     output wire [31:0] pc_next,
     output wire [31:0] fetch_addr
 );
     assign redirect = (branch && branch_taken) || jal || jalr;
     assign pc_next = jalr ? jalr_target : redirect ? branch_target : pc_plus4;
-    assign fetch_addr = rst ? RESET_PC : mem_trap ? trap_target : redirect ? pc_next : hold ? pc : pc_next;
+    assign fetch_addr = rst ? RESET_PC : redirect ? pc_next : retry ? pc : pc_next;
 endmodule

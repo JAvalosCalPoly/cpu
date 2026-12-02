@@ -13,6 +13,8 @@ module csr (
     input  wire [31:0] trap_val,     // to mtval stval
     input  wire        mret,         // mret in MEM
     input  wire        sret,         // sret in MEM
+    input  wire [11:1] hpm_ev,       // event
+    input  wire [ 1:0] hpm_flush,
     //output wire [31:0] mtvec_o,      // trap target
     output wire [31:0] mepc_o,       // mret target
     output wire [31:0] sepc_o,       // sret target
@@ -29,8 +31,8 @@ module csr (
 );
 
     localparam MSTATUS = 12'h300, MTVEC = 12'h305, MSCRATCH = 12'h340, MEPC = 12'h341, MCAUSE = 12'h342,
-	MIE = 12'h304, MIP = 12'h344, MTVAL = 12'h343, MCYCLE = 12'hB00, MINSTRET = 12'hB02, MCYCLEH = 12'hB80,
-	MINSTRETH = 12'hB82;
+    MIE = 12'h304, MIP = 12'h344, MTVAL = 12'h343, MCYCLE = 12'hB00, MINSTRET = 12'hB02, MCYCLEH = 12'hB80,
+    MINSTRETH = 12'hB82;
     localparam SATP = 12'h180;
 
     // user counters (read-only)
@@ -61,7 +63,7 @@ module csr (
     localparam STIMECMPH = 12'h15D;
 
     localparam SSTATUS = 12'h100, STVEC = 12'h105, SSCRATCH = 12'h140, SEPC = 12'h141, SCAUSE = 12'h142,
-	STVAL = 12'h143, MEDELEG = 12'h302, MIDELEG = 12'h303, SIE = 12'h104, SIP = 12'h144;
+    STVAL = 12'h143, MEDELEG = 12'h302, MIDELEG = 12'h303, SIE = 12'h104, SIP = 12'h144;
 
     reg mie_mtie;  // mie bit 7: timer enable
     reg [31:0] mtvec, mscratch, mcause;
@@ -78,11 +80,11 @@ module csr (
     reg [4:0] hpm_sel[3:10];  // mhpmevent3-10
 
     // counteren registers
-    reg [2:0] mcounteren;
-    reg [2:0] scounteren;
+    reg [10:0] mcounteren;
+    reg [10:0] scounteren;
     reg menvcfgh_stce;  // menvcfgh[31] (menvcfg[63])
     reg [63:0] stimecmp;
-    wire is_ctr = (addr[11:8] == 4'hC) && (addr[6:2] == 5'b0) && (addr[1:0] != 2'b11);
+    wire is_ctr = (addr[11:8] == 4'hC) && (addr[6:5] == 2'b00);  // 0xC00-0xC1F, 0xC80-0xC9F
     wire is_stimecmp = (addr == STIMECMP) || (addr == STIMECMPH);
 
     reg [31:0] satp;
@@ -102,20 +104,24 @@ module csr (
     wire is_hpmevent = (addr[11:5] == 7'b0011001) && (idx >= 3);  // 0x323-0x33F
     wire is_mhpm_lo = (addr[11:5] == 7'b1011000) && (idx >= 3);  // 0xB03-0xB1F
     wire is_mhpm_hi = (addr[11:5] == 7'b1011100) && (idx >= 3);  // 0xB83-0xB9F
+    wire is_hpm_lo = (addr[11:5] == 7'b1100000) && (idx >= 3);  // 0xC03-0xC1F
+    wire is_hpm_hi = (addr[11:5] == 7'b1100100) && (idx >= 3);  // 0xC83-0xC9F
     wire csr_exists = (addr == MSTATUS) || (addr == MTVEC) || (addr == MSCRATCH) ||
-	(addr == MEPC) || (addr == MCAUSE) || (addr == MIE) || (addr == MIP) ||
-	(addr == MCYCLE) || (addr == MCYCLEH) || (addr == MINSTRET) ||
-	(addr == MINSTRETH) || (addr == CYCLE) || (addr == CYCLEH) ||
-	(addr == INSTRET) || (addr == INSTRETH) || (addr == TIME) ||
-	(addr == TIMEH) ||
-	(addr == SSTATUS) || (addr == STVEC) || (addr == SSCRATCH) || (addr == SEPC)
-	|| (addr == SCAUSE) || (addr == STVAL) || (addr == MEDELEG) ||
-		(addr == MIDELEG) || (addr == SIE) || (addr == SIP) || (addr == MTVAL) || (addr == SATP) ||
-		(addr == MCOUNTEREN) || (addr == SCOUNTEREN) || (addr == MISA) || (addr == MVENDORID) ||
-		(addr == MARCHID) || (addr == MIMPID) || (addr == MHARTID) || (addr == MENVCFG) || (addr == MENVCFGH) ||
-		(addr == STIMECMP) || (addr == STIMECMPH) || (addr == MCOUNTINHIBIT) ||
-		is_hpmevent || is_mhpm_lo || is_mhpm_hi;
+    (addr == MEPC) || (addr == MCAUSE) || (addr == MIE) || (addr == MIP) ||
+    (addr == MCYCLE) || (addr == MCYCLEH) || (addr == MINSTRET) ||
+    (addr == MINSTRETH) || (addr == CYCLE) || (addr == CYCLEH) ||
+    (addr == INSTRET) || (addr == INSTRETH) || (addr == TIME) ||
+    (addr == TIMEH) ||
+    (addr == SSTATUS) || (addr == STVEC) || (addr == SSCRATCH) || (addr == SEPC)
+    || (addr == SCAUSE) || (addr == STVAL) || (addr == MEDELEG) ||
+        (addr == MIDELEG) || (addr == SIE) || (addr == SIP) || (addr == MTVAL) || (addr == SATP) ||
+        (addr == MCOUNTEREN) || (addr == SCOUNTEREN) || (addr == MISA) || (addr == MVENDORID) ||
+        (addr == MARCHID) || (addr == MIMPID) || (addr == MHARTID) || (addr == MENVCFG) || (addr == MENVCFGH) ||
+        (addr == STIMECMP) || (addr == STIMECMPH) || (addr == MCOUNTINHIBIT) ||
+        is_hpmevent || is_mhpm_lo || is_mhpm_hi || is_hpmevent || is_mhpm_lo || is_mhpm_hi || is_hpm_lo ||
+        is_hpm_hi;
 
+    wire [31:0] ev_bus = {20'b0, hpm_ev, 1'b0};
     // S-mode access to stimecmp/h requires menvcfgh.STCE and mcounteren.TM
     wire stimecmp_ok = (priv == 2'b11) || (menvcfgh_stce && mcounteren[1]);
     // Sstc timer pending when STCE=1, otherwise fallback to mip.STIP
@@ -135,8 +141,10 @@ module csr (
     assign int_pending = take_m || take_s;
     assign int_cause = take_m ? 32'h8000_0007 : take_s ? 32'h8000_0005 : 32'b0;
 
-    wire ctr_ok = (priv == 2'b00) ? (mcounteren[addr[1:0]] && scounteren[addr[1:0]]) :
-		(priv == 2'b01) ? mcounteren[addr[1:0]] : 1'b1;
+    wire [31:0] men = {21'b0, mcounteren};  // bits 11-31 = 0
+    wire [31:0] sen = {21'b0, scounteren};
+    wire ctr_ok = (priv == 2'b00) ? (men[addr[4:0]] && sen[addr[4:0]]) :
+        (priv == 2'b01) ? men[addr[4:0]] : 1'b1;
 
     assign valid = csr_exists && csr_ok && !ro_write && (!is_ctr || ctr_ok) && (!is_stimecmp || stimecmp_ok);
     assign priv_o = priv;
@@ -161,6 +169,10 @@ module csr (
         mstatus_sie,
         1'b0
     };
+
+    function [1:0] ev_inc(input [4:0] sel);
+        ev_inc = (sel == 5'd7) ? hpm_flush : {1'b0, ev_bus[sel]};
+    endfunction
 
     always @(*) begin
         case (addr)
@@ -189,8 +201,8 @@ module csr (
             SIE: dst = {26'b0, mie_stie & mideleg_sti, 5'b0};  // SIE STI at bit 5
             SIP: dst = {26'b0, s_timer_pending & mideleg_sti, 5'b0};  // SIP STI at bit 5
             SATP: dst = satp;
-            MCOUNTEREN: dst = {29'b0, mcounteren};
-            SCOUNTEREN: dst = {29'b0, scounteren};  // mcounteren and scounteren 0exted
+            MCOUNTEREN: dst = {21'b0, mcounteren};
+            SCOUNTEREN: dst = {21'b0, scounteren};  // mcounteren and scounteren 0exted
             MENVCFG: dst = 32'b0;
             MENVCFGH: dst = {menvcfgh_stce, 31'b0};
             STIMECMP: dst = stimecmp[31:0];
@@ -201,8 +213,8 @@ module csr (
             default:
             dst = !hpm_impl ? 32'b0 :  // 11-31 read 0
             is_hpmevent ? {27'b0, hpm_sel[idx]} :
-					is_mhpm_lo  ? hpm[idx][31:0] :
-					is_mhpm_hi  ? hpm[idx][63:32] : 32'b0;
+                    (is_mhpm_lo || is_hpm_lo)  ? hpm[idx][31:0] :
+                    (is_mhpm_hi || is_hpm_hi)  ? hpm[idx][63:32] : 32'b0;
         endcase
     end
     integer i;
@@ -225,6 +237,7 @@ module csr (
             for (i = 3; i <= 10; i = i + 1) begin
                 if (we && !trap && is_mhpm_lo && idx == i) hpm[i][31:0] <= wdata;
                 else if (we && !trap && is_mhpm_hi && idx == i) hpm[i][63:32] <= wdata;
+                else if (!mcountinhibit[i]) hpm[i] <= hpm[i] + ev_inc(hpm_sel[i]);
                 if (we && !trap && is_hpmevent && idx == i) hpm_sel[i] <= wdata[4:0];
             end
         end
@@ -258,8 +271,8 @@ module csr (
             mstatus_sum <= 1'b0;
             mstatus_mxr <= 1'b0;
             mcountinhibit <= 11'b0;
-            mcounteren <= 3'b0;
-            scounteren <= 3'b0;
+            mcounteren <= 11'b0;
+            scounteren <= 11'b0;
             menvcfgh_stce <= 1'b0;
             stimecmp <= 64'hFFFF_FFFF_FFFF_FFFF;
         end else if (trap && to_s) begin
@@ -319,8 +332,8 @@ module csr (
                 SIP: ;
                 MEDELEG: medeleg <= wdata & ~32'h0000_0800;  // ecall from M can't delegate
                 SATP: satp <= {wdata[31], 9'b0, wdata[21:0]};  // MODE, no ASID, PPN
-                MCOUNTEREN: mcounteren <= wdata[2:0];  // its only 3 bits
-                SCOUNTEREN: scounteren <= wdata[2:0];
+                MCOUNTEREN: mcounteren <= wdata[10:0];
+                SCOUNTEREN: scounteren <= wdata[10:0];
                 MCOUNTINHIBIT: mcountinhibit <= {wdata[10:2], 1'b0, wdata[0]};  // bit 1 stays 0
                 MENVCFG: ;  // all bits read-only 0
                 MENVCFGH: menvcfgh_stce <= wdata[31];

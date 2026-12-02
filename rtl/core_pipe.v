@@ -20,7 +20,8 @@ module core_pipe #(
     input  wire        timer_irq,    // from timer: mtime >= mtimecmp
     input  wire [63:0] mtime,        // from timer
     output wire        load_commit,
-    output wire [31:0] commit_addr
+    output wire [31:0] commit_addr,
+    output wire        instr_en
 );
     //IF/ID
     reg [31:0] if_id_pc, if_id_instr, if_id_pc_plus4;
@@ -69,6 +70,7 @@ module core_pipe #(
     reg [31:0] ex_mem_pa;  // physical addr
     reg ex_mem_ipf;
     reg ex_mem_fencei;
+    reg ex_mem_cti;  // branch/jump
 
     //MEM/WB
     reg [31:0] mem_wb_alu_result, mem_wb_multdiv_result, mem_wb_pc_plus4, mem_wb_mem_rdata;
@@ -103,13 +105,14 @@ module core_pipe #(
     wire i_ok, i_fault;
     reg fetch_ok, fetch_pf;  // how the fetch of pc went
     wire if_retry = !fetch_ok && !fetch_pf;  // itlb miss: instr is garbage
+    assign instr_en   = rst || mem_flush || ex_redirect || !(stall || ex_hold);
     assign instr_addr = fetch_pa;
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             fetch_ok <= 1'b1;  // M mode at reset
             fetch_pf <= 1'b0;
-        end else begin
+        end else if (instr_en) begin
             fetch_ok <= i_ok && !mem_flush;  // flush: redo fetch with new priv/satp
             fetch_pf <= i_fault && !mem_flush;
         end
@@ -376,7 +379,7 @@ module core_pipe #(
     ) u_next_pc (
         .rst(rst),
         .mem_trap(mem_flush),
-        .hold(stall || ex_hold || if_retry),
+        .retry(if_retry),
         .branch(id_ex_branch),
         .branch_taken(ex_branch_taken),
         .jal(id_ex_jal),
@@ -496,6 +499,7 @@ module core_pipe #(
             ex_mem_pa             <= 0;
             ex_mem_ipf            <= 0;
             ex_mem_fencei         <= 0;
+            ex_mem_cti            <= 0;
         end else if (mem_flush || ex_hold) begin
             ex_mem_valid     <= 0;
             ex_mem_reg_write <= 0;
@@ -514,6 +518,7 @@ module core_pipe #(
             ex_mem_pf        <= 0;
             ex_mem_ipf       <= 0;
             ex_mem_fencei    <= 0;
+            ex_mem_cti       <= 0;
         end else begin
             ex_mem_valid <= id_ex_valid;  // valid instruction moving into MEM stage
             if (mmu_fault)  // keep va for tval
@@ -545,6 +550,7 @@ module core_pipe #(
             ex_mem_pa             <= mmu_pa;
             ex_mem_ipf            <= id_ex_ipf;
             ex_mem_fencei         <= id_ex_fencei;
+            ex_mem_cti            <= id_ex_branch || id_ex_jal || id_ex_jalr;
         end
     end
 
@@ -603,6 +609,24 @@ module core_pipe #(
     );
     wire [31:0] mem_csr_rdata;  // old csr value
 
+    // hpm events
+    wire mem_retire = ex_mem_valid && !take_trap;  // instr in MEM retires
+    wire [11:1] hpm_ev = {
+        take_trap && !mem_cause[31],  // 11 exceptions
+        take_trap,  // 10 traps
+        mem_retire && ex_mem_mem_write,  // 9 stores retired
+        mem_retire && ex_mem_mem_read,  // 8 loads retired
+        1'b0,  // 7 uses hpm_flush
+        mem_retire && ex_mem_cti,  // 6 branches/jumps retired
+        ex_redirect && !mem_flush,  // 5 taken redirects
+        mmu_stall,  // 4 mmu stall cycles
+        ex_hold,  // 3 ex hold cycles
+        div_busy,  // 2 div busy cycles
+        stall && !ex_hold && !mem_flush  // 1 load-use stall cycles
+    };
+    wire [1:0] hpm_flush = mem_flush ? (if_id_valid + id_ex_valid) :  // kills ID, EX
+    ex_redirect ? {1'b0, if_id_valid} : 2'b0;  // kills ID
+
     csr u_csr (
         .clk(clk),
         .rst(rst),
@@ -612,11 +636,13 @@ module core_pipe #(
         .we(ex_mem_csr_we),
         .op(ex_mem_funct3[1:0]),
         .trap(take_trap),  // save epc/cause
-        .retire(ex_mem_valid && !take_trap),  // finishes next edge
+        .retire(mem_retire),  // finishes next edge
         .trap_pc(mem_pc),
         .trap_cause(mem_cause),
         .mret(mret_ok),
         .sret(sret_ok),
+        .hpm_ev(hpm_ev),
+        .hpm_flush(hpm_flush),
         .trap_vec_o(csr_trap_vec),  // u_csr uses trap_vec_o, not mtvec_o
         .trap_val(mem_tval),
         .mepc_o(csr_mepc),
