@@ -28,30 +28,30 @@ module decoder (
 );
 
     // opcodes (instr[6:0])
-    localparam OP = 7'b0110011;
-    localparam OP_IMM = 7'b0010011;
-    localparam LOAD = 7'b0000011;
-    localparam STORE = 7'b0100011;
-    localparam BRANCH = 7'b1100011;
-    localparam LUI = 7'b0110111;
-    localparam AUIPC = 7'b0010111;
-    localparam JAL = 7'b1101111;
-    localparam JALR = 7'b1100111;
-    localparam MISC_MEM = 7'b0001111;
-    localparam SYSTEM = 7'b1110011;
-    localparam AMO = 7'b0101111;
+    localparam OP         = 7'b0110011;
+    localparam OP_IMM     = 7'b0010011;
+    localparam LOAD       = 7'b0000011;
+    localparam STORE      = 7'b0100011;
+    localparam BRANCH     = 7'b1100011;
+    localparam LUI        = 7'b0110111;
+    localparam AUIPC      = 7'b0010111;
+    localparam JAL        = 7'b1101111;
+    localparam JALR       = 7'b1100111;
+    localparam MISC_MEM   = 7'b0001111;
+    localparam SYSTEM     = 7'b1110011;
+    localparam AMO        = 7'b0101111;
 
     // imm_sel
-    localparam IMM_I = 3'b000, IMM_S = 3'b001, IMM_B = 3'b010, IMM_U = 3'b011, IMM_J = 3'b100;
+    localparam IMM_I      = 3'b000, IMM_S = 3'b001, IMM_B = 3'b010, IMM_U = 3'b011, IMM_J = 3'b100;
 
     // alu_a_sel
-    localparam A_RS1 = 2'b00, A_PC = 2'b01, A_ZERO = 2'b10;
+    localparam A_RS1      = 2'b00, A_PC = 2'b01, A_ZERO = 2'b10;
 
     // alu_b_sel
-    localparam B_RS2 = 1'b0, B_IMM = 1'b1;
+    localparam B_RS2      = 1'b0, B_IMM = 1'b1;
 
     // wb_sel
-    localparam WB_ALU = 2'b00, WB_MEM = 2'b01, WB_PC4 = 2'b10, WB_MUL = 2'b11;
+    localparam WB_ALU     = 2'b00, WB_MEM = 2'b01, WB_PC4 = 2'b10, WB_MUL = 2'b11;
 
     // alu_op (is {unit , sub})
     localparam ALU_ADD    = 6'b000_000;
@@ -59,7 +59,7 @@ module decoder (
     localparam ALU_SH1ADD = 6'b000_010;
     localparam ALU_SH2ADD = 6'b000_100;
     localparam ALU_SH3ADD = 6'b000_110;
-    
+
     localparam ALU_XOR    = 6'b001_000;
     localparam ALU_OR     = 6'b001_010;
     localparam ALU_AND    = 6'b001_011;
@@ -139,129 +139,130 @@ module decoder (
                 reg_write = 1'b1;
                 alu_a_sel = A_RS1;
                 alu_b_sel = B_RS2;
-		case(funct7)
-			7'b0000000:
-			case(funct3)
-			3'b000: alu_op = ALU_ADD;
-			3'b001: alu_op = ALU_SLL;
-			3'b010: alu_op = ALU_SLT;
-			3'b011: alu_op = ALU_SLTU;
-			3'b100: alu_op = ALU_XOR;
-			3'b101: alu_op = ALU_SRL;
-			3'b110: alu_op = ALU_OR;
-			3'b111: alu_op = ALU_AND;
-			endcase
+                case (funct7)
+                    7'b0000000:
+                    case (funct3)
+                        3'b000: alu_op = ALU_ADD;
+                        3'b001: alu_op = ALU_SLL;
+                        3'b010: alu_op = ALU_SLT;
+                        3'b011: alu_op = ALU_SLTU;
+                        3'b100: alu_op = ALU_XOR;
+                        3'b101: alu_op = ALU_SRL;
+                        3'b110: alu_op = ALU_OR;
+                        3'b111: alu_op = ALU_AND;
+                    endcase
 
-			7'b0100000:
-			case(funct3)
-			3'b000: alu_op = ALU_SUB;
-			3'b100: alu_op = ALU_XNOR;
-			3'b101: alu_op = ALU_SRA;
-			3'b110: alu_op = ALU_ORN;
-			3'b111: alu_op = ALU_ANDN;
-			default: illegal = 1'b1;
-			endcase
-			7'b0000001: wb_sel = WB_MUL;
-			7'b0000100: begin //zext
-				if (funct3 == 3'b100 && instr[24:20] == 5'b00000) alu_op = ALU_ZEXTH;
-				else illegal = 1'b1;
-			end
-			7'b0000101:
-			case(funct3)
-			3'b100: alu_op = ALU_MIN;
-			3'b101: alu_op = ALU_MINU;
-			3'b110: alu_op = ALU_MAX;
-			3'b111: alu_op = ALU_MAXU;
-			default: illegal = 1'b1;
-			endcase
+                    7'b0100000:
+                    case (funct3)
+                        3'b000:  alu_op = ALU_SUB;
+                        3'b100:  alu_op = ALU_XNOR;
+                        3'b101:  alu_op = ALU_SRA;
+                        3'b110:  alu_op = ALU_ORN;
+                        3'b111:  alu_op = ALU_ANDN;
+                        default: illegal = 1'b1;
+                    endcase
+                    7'b0000001: wb_sel = WB_MUL;
+                    7'b0000100: begin  //zext
+                        if (funct3 == 3'b100 && instr[24:20] == 5'b00000) alu_op = ALU_ZEXTH;
+                        else illegal = 1'b1;
+                    end
+                    7'b0000101:
+                    case (funct3)
+                        3'b100:  alu_op = ALU_MIN;
+                        3'b101:  alu_op = ALU_MINU;
+                        3'b110:  alu_op = ALU_MAX;
+                        3'b111:  alu_op = ALU_MAXU;
+                        default: illegal = 1'b1;
+                    endcase
 
-			7'b0000111:
-			case(funct3)
-			3'b101: alu_op = ALU_CZEQZ;
-			3'b111: alu_op = ALU_CZNEZ;
-			default: illegal = 1'b1;
-			endcase
+                    7'b0000111:
+                    case (funct3)
+                        3'b101:  alu_op = ALU_CZEQZ;
+                        3'b111:  alu_op = ALU_CZNEZ;
+                        default: illegal = 1'b1;
+                    endcase
 
-			7'b0010000:
-			case(funct3)
-			3'b010: alu_op = ALU_SH1ADD;
-			3'b100: alu_op = ALU_SH2ADD;
-			3'b110: alu_op = ALU_SH3ADD;
-			default: illegal = 1'b1;
-			endcase
+                    7'b0010000:
+                    case (funct3)
+                        3'b010:  alu_op = ALU_SH1ADD;
+                        3'b100:  alu_op = ALU_SH2ADD;
+                        3'b110:  alu_op = ALU_SH3ADD;
+                        default: illegal = 1'b1;
+                    endcase
 
-			7'b0010100: begin
-				if(funct3 == 3'b001) alu_op = ALU_BSET;
-				else illegal = 1'b1;
-			end
+                    7'b0010100: begin
+                        if (funct3 == 3'b001) alu_op = ALU_BSET;
+                        else illegal = 1'b1;
+                    end
 
-			7'b0100100:
-			case(funct3)
-			3'b001: alu_op = ALU_BCLR;
-			3'b101: alu_op = ALU_BEXT;
-			default: illegal = 1'b1;
-			endcase
+                    7'b0100100:
+                    case (funct3)
+                        3'b001:  alu_op = ALU_BCLR;
+                        3'b101:  alu_op = ALU_BEXT;
+                        default: illegal = 1'b1;
+                    endcase
 
-			7'b0110000:
-			case(funct3)
-			3'b001: alu_op = ALU_ROL;
-			3'b101: alu_op = ALU_ROR;
-			default: illegal = 1'b1;
-			endcase
+                    7'b0110000:
+                    case (funct3)
+                        3'b001:  alu_op = ALU_ROL;
+                        3'b101:  alu_op = ALU_ROR;
+                        default: illegal = 1'b1;
+                    endcase
 
-			7'b0110100: begin
-				if(funct3 == 3'b001) alu_op = ALU_BINV;
-				else illegal = 1'b1;
-			end
-			default: illegal = 1'b1;
-		endcase
+                    7'b0110100: begin
+                        if (funct3 == 3'b001) alu_op = ALU_BINV;
+                        else illegal = 1'b1;
+                    end
+                    default: illegal = 1'b1;
+                endcase
             end
             // I-type
             OP_IMM: begin
                 reg_write = 1'b1;
-                imm_sel = IMM_I;
+                imm_sel   = IMM_I;
                 alu_a_sel = A_RS1;
                 alu_b_sel = B_IMM;
-		case(funct3)
-		3'b000: alu_op = ALU_ADD;
-		3'b010: alu_op = ALU_SLT;
-		3'b011: alu_op = ALU_SLTU;
-		3'b100: alu_op = ALU_XOR;
-		3'b110: alu_op = ALU_OR;
-		3'b111: alu_op = ALU_AND;
-		3'b001:
-			case(funct7)
-			7'b0000000: alu_op = ALU_SLL;
-			7'b0010100: alu_op = ALU_BSET;
-			7'b0100100: alu_op = ALU_BCLR;
-			7'b0110100: alu_op = ALU_BINV;
-			7'b0110000: case(instr[24:20])
-				5'b00000: alu_op = ALU_CLZ;
-				5'b00001: alu_op = ALU_CTZ;
-				5'b00010: alu_op = ALU_CPOP;
-				5'b00100: alu_op = ALU_SEXTB;
-				5'b00101: alu_op = ALU_SEXTH;
-				default: illegal = 1'b1;
-			endcase
-			default: illegal = 1'b1;
-			endcase
-		3'b101:
-			case(funct7)
-			7'b0000000: alu_op = ALU_SRL;
-			7'b0100000: alu_op = ALU_SRA;
-			7'b0100100: alu_op = ALU_BEXT;
-			7'b0110000: alu_op = ALU_ROR;
-			7'b0010100: begin
-					if(instr[24:20] == 5'b00111) alu_op = ALU_ORCB;
-					else illegal = 1'b1;
-				end
-			7'b0110100: begin
-					if(instr[24:20] == 5'b11000) alu_op = ALU_REV8;
-					else illegal = 1'b1;
-				end
-			default: illegal = 1'b1;
-			endcase
-		endcase
+                case (funct3)
+                    3'b000: alu_op = ALU_ADD;
+                    3'b010: alu_op = ALU_SLT;
+                    3'b011: alu_op = ALU_SLTU;
+                    3'b100: alu_op = ALU_XOR;
+                    3'b110: alu_op = ALU_OR;
+                    3'b111: alu_op = ALU_AND;
+                    3'b001:
+                    case (funct7)
+                        7'b0000000: alu_op = ALU_SLL;
+                        7'b0010100: alu_op = ALU_BSET;
+                        7'b0100100: alu_op = ALU_BCLR;
+                        7'b0110100: alu_op = ALU_BINV;
+                        7'b0110000:
+                        case (instr[24:20])
+                            5'b00000: alu_op = ALU_CLZ;
+                            5'b00001: alu_op = ALU_CTZ;
+                            5'b00010: alu_op = ALU_CPOP;
+                            5'b00100: alu_op = ALU_SEXTB;
+                            5'b00101: alu_op = ALU_SEXTH;
+                            default:  illegal = 1'b1;
+                        endcase
+                        default: illegal = 1'b1;
+                    endcase
+                    3'b101:
+                    case (funct7)
+                        7'b0000000: alu_op = ALU_SRL;
+                        7'b0100000: alu_op = ALU_SRA;
+                        7'b0100100: alu_op = ALU_BEXT;
+                        7'b0110000: alu_op = ALU_ROR;
+                        7'b0010100: begin
+                            if (instr[24:20] == 5'b00111) alu_op = ALU_ORCB;
+                            else illegal = 1'b1;
+                        end
+                        7'b0110100: begin
+                            if (instr[24:20] == 5'b11000) alu_op = ALU_REV8;
+                            else illegal = 1'b1;
+                        end
+                        default: illegal = 1'b1;
+                    endcase
+                endcase
             end
             // load
             LOAD: begin
@@ -272,8 +273,7 @@ module decoder (
                 alu_op = ALU_ADD;
                 mem_read = 1'b1;
                 wb_sel = WB_MEM;
-                if (funct3 == 3'b011 || funct3 == 3'b110 || funct3 == 3'b111)
-                    illegal = 1'b1;  // bad funct3
+                if (funct3 == 3'b011 || funct3 == 3'b110 || funct3 == 3'b111) illegal = 1'b1;  // bad funct3
             end
             // store
             STORE: begin
@@ -326,8 +326,7 @@ module decoder (
             end
             // MISC-MEM (fence) and SYSTEM:
             MISC_MEM: begin
-                if (funct3 != 3'b000 && funct3 != 3'b001)
-                    illegal = 1'b1;
+                if (funct3 != 3'b000 && funct3 != 3'b001) illegal = 1'b1;
             end
             SYSTEM: begin
                 reg_write = is_csr;

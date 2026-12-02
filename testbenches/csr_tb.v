@@ -17,7 +17,7 @@ module csr_tb;
     wire [31:0] satp_o;
     wire sum_o, mxr_o;
     reg [63:0] mtime;  // Sstc compare
-
+    reg [31:0] count;
     csr dut (
         .clk(clk),
         .rst(rst),
@@ -58,16 +58,16 @@ module csr_tb;
             we   = w;
             #1;  // settle, before edge
             if (dst != exp_old) begin
-                $display("Error: addr=%h, op=%b, src=%h, we=%b, dst=%h, expected old=%h", addr, op,
-                         src, w, dst, exp_old);
+                $display("Error: addr=%h, op=%b, src=%h, we=%b, dst=%h, expected old=%h", addr, op, src, w,
+                         dst, exp_old);
                 fail = fail + 1;
             end else pass = pass + 1;
             @(posedge clk);
             #1;
             we = 0;  // one write
             if (dst != exp_new) begin
-                $display("Error: addr=%h, op=%b, src=%h, we=%b, dst=%h, expected new=%h", addr, op,
-                         src, w, dst, exp_new);
+                $display("Error: addr=%h, op=%b, src=%h, we=%b, dst=%h, expected new=%h", addr, op, src, w,
+                         dst, exp_new);
                 fail = fail + 1;
             end else pass = pass + 1;
         end
@@ -188,8 +188,7 @@ module csr_tb;
         check(dst, 32'h00000002, "mcause illegal");
         // mie / mip / int_pending   (last trap left mstatus = 0x1880)
         run(12'h300, 2'b10, 32'h00000008, 1'b1, 32'h00001880, 32'h00001888);  // MIE on
-        run(12'h304, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000,
-            32'h000000A0);  // mie: only MTIE sticks
+        run(12'h304, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000, 32'h000000A0);  // mie: only MTIE sticks
         check(int_pending, 1'b0, "no irq: int_pending 0");
         timer_irq = 1;
         addr = 12'h344;
@@ -212,8 +211,7 @@ module csr_tb;
         #1;
         check(valid, 1'b0, "0x7C0 not valid");
         // S csrs
-        run(12'h100, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000,
-            32'h000C0122);  // sstatus: S bits only
+        run(12'h100, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000, 32'h000C0122);  // sstatus: S bits only
         addr = 12'h300;
         #1;
         check(dst, 32'h000C19AA, "sstatus write kept M bits");
@@ -227,8 +225,7 @@ module csr_tb;
         run(12'h142, 2'b01, 32'h00000008, 1'b1, 32'h00000000, 32'h00000008);  // scause
         run(12'h143, 2'b01, 32'hDEAD0000, 1'b1, 32'h00000000, 32'hDEAD0000);  // stval
         run(12'h343, 2'b01, 32'hBEEF0000, 1'b1, 32'h00000000, 32'hBEEF0000);  // mtval
-        run(12'h302, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000,
-            32'hFFFFF7FF);  // medeleg: bit 11 stuck 0
+        run(12'h302, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000, 32'hFFFFF7FF);  // medeleg: bit 11 stuck 0
         // write SATP = 0xffffffff, eexpect 0x803fffff (MODE=8, ASID=0, PPN=0x3fffff)
         run(12'h180, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000, 32'h803FFFFF);
         check(satp_o, 32'h803FFFFF, "satp_o after write");
@@ -244,50 +241,110 @@ module csr_tb;
         #1;
         check(dst, 32'h00081888, "mstatus sees sstatus SUM clear");
         // ---- Sstc ----
-        addr = 12'h14D; #1; check(dst, 32'hFFFFFFFF, "stimecmp reset");
-        addr = 12'h15D; #1; check(dst, 32'hFFFFFFFF, "stimecmph reset");
-        addr = 12'h31A; #1; check(dst, 32'h00000000, "menvcfgh reset");
+        addr = 12'h14D;
+        #1;
+        check(dst, 32'hFFFFFFFF, "stimecmp reset");
+        addr = 12'h15D;
+        #1;
+        check(dst, 32'hFFFFFFFF, "stimecmph reset");
+        addr = 12'h31A;
+        #1;
+        check(dst, 32'h00000000, "menvcfgh reset");
         run(12'h31A, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000, 32'h80000000);  // only STCE sticks
-        addr = 12'h30A; #1; check(dst, 32'h00000000, "menvcfg reads 0");
+        addr = 12'h30A;
+        #1;
+        check(dst, 32'h00000000, "menvcfg reads 0");
         run(12'h15D, 2'b01, 32'h00000000, 1'b1, 32'hFFFFFFFF, 32'h00000000);  // stimecmp hi
-        run(12'h14D, 2'b01, 32'd100, 1'b1, 32'hFFFFFFFF, 32'd100);         // stimecmp lo
+        run(12'h14D, 2'b01, 32'd100, 1'b1, 32'hFFFFFFFF, 32'd100);  // stimecmp lo
         // compare: STIP = mtime >= stimecmp
         mtime = 64'd50;
-        addr = 12'h344; #1; check(dst, 32'h00000000, "STIP: mtime < stimecmp");
+        addr  = 12'h344;
+        #1;
+        check(dst, 32'h00000000, "STIP: mtime < stimecmp");
         mtime = 64'd100;
-        #1; check(dst, 32'h00000020, "STIP: mtime == stimecmp");
+        #1;
+        check(dst, 32'h00000020, "STIP: mtime == stimecmp");
         mtime = 64'd50;
         run(12'h344, 2'b01, 32'h00000020, 1'b1, 32'h00000000, 32'h00000000);  // STIP write ignored
         // STCE = 0: old software STIP again
         run(12'h31A, 2'b01, 32'h00000000, 1'b1, 32'h80000000, 32'h00000000);
         run(12'h344, 2'b01, 32'h00000020, 1'b1, 32'h00000000, 32'h00000020);  // STIP writable
         run(12'h344, 2'b01, 32'h00000000, 1'b1, 32'h00000020, 32'h00000000);  // clear it
+        // ---- mcountinhibit ----
+        addr = 12'h320;
+        #1;
+        check(dst, 32'h0, "mcountinhibit reset");
+        run(12'h320, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h0, 32'h7FD);  // bit 1 stuck 0
+        addr = 12'hB00;
+        #1;
+        count = dst;
+        repeat (3) @(posedge clk);
+        #1;
+        check(dst, count, "mcycle frozen");
+        run(12'h320, 2'b01, 32'h0, 1'b1, 32'h7FD, 32'h0);  // count again
+        addr = 12'hB00;
+        #1;
+        count = dst;
+        repeat (3) @(posedge clk);
+        #1;
+        check(dst, count + 3, "mcycle +3 after inhibit off");
+        // ---- hpm counters ----
+        addr = 12'h323;
+        #1;
+        check(dst, 32'h0, "mhpmevent3 reset");
+        run(12'h323, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h0, 32'h1F);  // 5-bit select
+        run(12'hB03, 2'b01, 32'h12345678, 1'b1, 32'h0, 32'h12345678);  // mhpmcounter3
+        run(12'hB83, 2'b01, 32'h0000CAFE, 1'b1, 32'h0, 32'h0000CAFE);  // mhpmcounter3h
+        addr = 12'hB03;
+        #1;
+        check(dst, 32'h12345678, "mhpmcounter3 lo kept");
+        run(12'hB0A, 2'b01, 32'h00000055, 1'b1, 32'h0, 32'h55);  // mhpmcounter10
+        run(12'hB0B, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h0, 32'h0);  // 11: reads 0
+        check(valid, 1'b1, "mhpmcounter11 legal");
+        addr = 12'h33F;
+        #1;
+        check(dst, 32'h0, "mhpmevent31 reads 0");
+        check(valid, 1'b1, "mhpmevent31 legal");
         // access from S: needs STCE and TM
-        wr(12'h31A, 32'h80000000);   // STCE = 1
-        wr(12'h306, 32'h00000002);   // mcounteren.TM = 1
-        wr(12'h300, 32'h00000800);   // MPP = S
+        wr(12'h31A, 32'h80000000);  // STCE = 1
+        wr(12'h306, 32'h00000002);  // mcounteren.TM = 1
+        wr(12'h300, 32'h00000800);  // MPP = S
         do_mret;
         check(priv_o, 2'b01, "now in S");
-        addr = 12'h14D; #1; check(valid, 1'b1, "S stimecmp: STCE=1 TM=1");
-        addr = 12'h15D; #1; check(valid, 1'b1, "S stimecmph: STCE=1 TM=1");
-        addr = 12'h31A; #1; check(valid, 1'b0, "S menvcfgh: M only");
+        addr = 12'h14D;
+        #1;
+        check(valid, 1'b1, "S stimecmp: STCE=1 TM=1");
+        addr = 12'h15D;
+        #1;
+        check(valid, 1'b1, "S stimecmph: STCE=1 TM=1");
+        addr = 12'h31A;
+        #1;
+        check(valid, 1'b0, "S menvcfgh: M only");
         do_trap(32'h00000100, 32'd11);  // to M (bit 11 not delegable)
-        wr(12'h31A, 32'h00000000);      // STCE = 0
-        do_mret;                        // back to S (MPP = S from trap)
-        addr = 12'h14D; #1; check(valid, 1'b0, "S stimecmp: STCE=0");
+        wr(12'h31A, 32'h00000000);  // STCE = 0
+        do_mret;  // back to S (MPP = S from trap)
+        addr = 12'h14D;
+        #1;
+        check(valid, 1'b0, "S stimecmp: STCE=0");
         do_trap(32'h00000100, 32'd11);
-        wr(12'h31A, 32'h80000000);      // STCE = 1
-        wr(12'h306, 32'h00000000);      // TM = 0
+        wr(12'h31A, 32'h80000000);  // STCE = 1
+        wr(12'h306, 32'h00000000);  // TM = 0
         do_mret;
-        addr = 12'h14D; #1; check(valid, 1'b0, "S stimecmp: TM=0");
+        addr = 12'h14D;
+        #1;
+        check(valid, 1'b0, "S stimecmp: TM=0");
         // from U: blocked by priv
         do_trap(32'h00000100, 32'd11);
-        wr(12'h306, 32'h00000002);      // TM = 1
-        wr(12'h300, 32'h00000000);      // MPP = U
+        wr(12'h306, 32'h00000002);  // TM = 1
+        wr(12'h300, 32'h00000000);  // MPP = U
         do_mret;
         check(priv_o, 2'b00, "now in U");
-        addr = 12'h14D; #1; check(valid, 1'b0, "U stimecmp: blocked");
-        addr = 12'h14D; #1; check(valid, 1'b0, "U stimecmp: blocked");
+        addr = 12'h14D;
+        #1;
+        check(valid, 1'b0, "U stimecmp: blocked");
+        addr = 12'h14D;
+        #1;
+        check(valid, 1'b0, "U stimecmp: blocked");
         do_trap(32'h00000100, 32'd11);  // back to M
         $display("CSR testbench finished: %0d passed / %0d failed", pass, fail);
         $finish;
