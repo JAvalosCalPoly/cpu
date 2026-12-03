@@ -103,64 +103,58 @@ module core_pipe #(
 
     wire [31:0] fetch_pa;  // translated fetch
     wire i_ok, i_fault;
-    reg fetch_ok, fetch_pf;  // how the fetch of pc went
-    wire if_retry = !fetch_ok && !fetch_pf;  // itlb miss: instr is garbage
-    assign instr_en   = rst || mem_flush || ex_redirect || !(stall || ex_hold);
+    wire f_hold = stall || ex_hold;  // back end not taking
+    wire f1_miss = !i_ok && !i_fault;  // itlb walking
+    // F2: bram output stage
+    reg [31:0] f2_pc;
+    reg f2_valid, f2_pf;
+    assign instr_en   = !f_hold;  // bram output is F2
     assign instr_addr = fetch_pa;
 
+    // F1: pc -> itlb -> bram addr
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            fetch_ok <= 1'b1;  // M mode at reset
-            fetch_pf <= 1'b0;
-        end else if (instr_en) begin
-            fetch_ok <= i_ok && !mem_flush;  // flush: redo fetch with new priv/satp
-            fetch_pf <= i_fault && !mem_flush;
+            pc       <= RESET_PC;
+            f2_pc    <= 0;
+            f2_valid <= 0;
+            f2_pf    <= 0;
+        end else if (mem_flush) begin
+            pc       <= flush_target;
+            f2_valid <= 0;
+        end else if (ex_redirect) begin
+            pc       <= pc_next;
+            f2_valid <= 0;
+        end else if (!f_hold) begin
+            f2_pc    <= pc;
+            f2_valid <= !f1_miss;  // miss: bubble
+            f2_pf    <= i_fault;
+            if (!f1_miss) pc <= if_pc_plus4;
         end
     end
     assign if_pc_plus4 = pc + 4;
     assign load_commit = ex_mem_mem_read && !mem_trap;
     assign commit_addr = ex_mem_pa;  // physical, for mmio
 
+    // F2 -> ID
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            pc             <= RESET_PC;
             if_id_pc       <= 0;
             if_id_instr    <= 32'h00000013;  // addi x0, x0, 0
             if_id_pc_plus4 <= 0;
             if_id_valid    <= 0;
             if_id_ipf      <= 0;
-        end else if (mem_flush) begin
-            pc             <= flush_target;
-            if_id_pc       <= 0;
-            if_id_instr    <= 32'h00000013;  // addi x0, x0, 0
-            if_id_pc_plus4 <= 0;
-            if_id_valid    <= 0;
-            if_id_ipf      <= 0;
-        end else if (ex_redirect) begin
-            pc             <= pc_next;
-            if_id_pc       <= 0;
-            if_id_instr    <= 32'h00000013;  // addi x0, x0, 0
-            if_id_pc_plus4 <= 0;
-            if_id_valid    <= 0;
-            if_id_ipf      <= 0;
-        end else if (!(stall || ex_hold)) begin  // stall: hold
-            if (if_retry) begin  // itlb miss: bubble, fetch pc again
-                if_id_pc       <= 0;
-                if_id_instr    <= 32'h00000013;
-                if_id_pc_plus4 <= 0;
-                if_id_valid    <= 0;
-                if_id_ipf      <= 0;
-            end else begin
-                pc             <= pc_next;
-                if_id_pc       <= pc;
-                if_id_instr    <= fetch_pf ? 32'h00000013 : instr;  // fault: nop
-                if_id_pc_plus4 <= if_pc_plus4;
-                if_id_valid    <= 1;
-                if_id_ipf      <= fetch_pf;
-            end
+        end else if (mem_flush || ex_redirect) begin  // kill
+            if_id_instr <= 32'h00000013;
+            if_id_valid <= 0;
+            if_id_ipf   <= 0;
+        end else if (!f_hold) begin
+            if_id_pc       <= f2_pc;
+            if_id_instr    <= (f2_valid && !f2_pf) ? instr : 32'h00000013;  // fault or bubble: nop
+            if_id_pc_plus4 <= f2_pc + 4;
+            if_id_valid    <= f2_valid;
+            if_id_ipf      <= f2_valid && f2_pf;
         end
     end
-
     //ID
     wire [4:0] id_rs1, id_rs2, id_rd;
     wire [5:0] id_alu_op;
@@ -379,7 +373,7 @@ module core_pipe #(
     ) u_next_pc (
         .rst(rst),
         .mem_trap(mem_flush),
-        .retry(if_retry),
+        .retry(1'b0),
         .branch(id_ex_branch),
         .branch_taken(ex_branch_taken),
         .jal(id_ex_jal),
@@ -431,7 +425,7 @@ module core_pipe #(
         .clk(clk),
         .rst(rst),
         .i_req(1'b1),
-        .i_va(fetch_addr),
+        .i_va(pc),  // from f1
         .i_kill(ex_redirect || mem_flush),
         .i_pa(fetch_pa),
         .i_ok(i_ok),
@@ -627,6 +621,19 @@ module core_pipe #(
     wire [1:0] hpm_flush = mem_flush ? (if_id_valid + id_ex_valid) :  // kills ID, EX
     ex_redirect ? {1'b0, if_id_valid} : 2'b0;  // kills ID
 
+    // hpm: register events
+    reg [11:1] hpm_ev_q;
+    reg [1:0] hpm_flush_q;
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            hpm_ev_q    <= 0;
+            hpm_flush_q <= 0;
+        end else begin
+            hpm_ev_q    <= hpm_ev;
+            hpm_flush_q <= hpm_flush;
+        end
+    end
+
     csr u_csr (
         .clk(clk),
         .rst(rst),
@@ -641,8 +648,8 @@ module core_pipe #(
         .trap_cause(mem_cause),
         .mret(mret_ok),
         .sret(sret_ok),
-        .hpm_ev(hpm_ev),
-        .hpm_flush(hpm_flush),
+        .hpm_ev(hpm_ev_q),
+        .hpm_flush(hpm_flush_q),
         .trap_vec_o(csr_trap_vec),  // u_csr uses trap_vec_o, not mtvec_o
         .trap_val(mem_tval),
         .mepc_o(csr_mepc),

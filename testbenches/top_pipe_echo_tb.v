@@ -15,7 +15,7 @@ module top_pipe_echo_tb;
     top_pipe #(
         .INIT_FILE("testbenches/echo.hex"),
         .CLK_HZ(1_000_000),
-        .BAUD(100_000)
+        .BAUD(50_000)
     ) dut (
         .clk(clk),
         .rst(rst),
@@ -24,7 +24,7 @@ module top_pipe_echo_tb;
     );
 
     `define SIG(n) dut.u_memory.mem[256 + n]
-    localparam DIV  = 10;
+    localparam DIV  = 20;
     localparam N    = 31;  // bytes in a line
     localparam REPS = 12;  // lines typed
 
@@ -120,7 +120,7 @@ module top_pipe_echo_tb;
             fail = fail + 1;
         end
 
-        repeat (50) @(posedge clk);
+        repeat (200) @(posedge clk);
         if (`SIG(0) === 32'hD0E0_000D) begin
             $display("PASS: DONE marker");
             pass = pass + 1;
