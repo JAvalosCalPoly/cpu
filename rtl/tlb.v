@@ -27,17 +27,19 @@ module tlb #(
     integer                 i;
     reg     [$clog2(N)-1:0] next;  // round-robin slot to fill
 
+    // lookup: all compares in parallel, lowest match wins
+    reg [N-1:0] match, sel;
     always @(*) begin
-        hit   = 1'b0;
+        for (i = 0; i < N; i = i + 1)
+        match[i] = e_valid[i] && (vpn[19:10] == e_vpn[i][19:10]) &&
+                       (e_mega[i] || (vpn[9:0] == e_vpn[i][9:0]));
+        sel   = match & (~match + 1'b1);  // one-hot lowest
+        hit   = |match;
         ppn   = 22'd0;
         flags = 8'd0;
-        for (i = 0; i < N; i = i + 1) begin
-            if (!hit && e_valid[i] && (vpn[19:10] == e_vpn[i][19:10]) &&
-                (e_mega[i] || (vpn[9:0] == e_vpn[i][9:0]))) begin
-                hit   = 1'b1;
-                ppn   = e_mega[i] ? {e_ppn[i][21:10], vpn[9:0]} : e_ppn[i];  // mega: keep vpn[0]
-                flags = e_flags[i];
-            end
+        for (i = 0; i < N; i = i + 1) begin  // and-or mux
+            ppn   = ppn | ({22{sel[i]}} & (e_mega[i] ? {e_ppn[i][21:10], vpn[9:0]} : e_ppn[i]));
+            flags = flags | ({8{sel[i]}} & e_flags[i]);
         end
     end
     integer j;

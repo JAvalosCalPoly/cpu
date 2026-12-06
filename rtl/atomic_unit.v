@@ -36,10 +36,14 @@ module atomic_unit (
             resv_valid <= 1'b0;
         end else if (advance && is_lr) begin
             resv_valid <= 1'b1;
-            resv_addr  <= pa[31:2];
         end else if (advance && is_sc) begin
             resv_valid <= 1'b0;
         end
+    end
+
+    // addr follows any lr in MEM; only valid needs advance
+    always @(posedge clk) begin
+        if (is_lr) resv_addr <= pa[31:2];
     end
 
     function [31:0] amo_op;
