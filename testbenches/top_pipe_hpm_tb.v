@@ -62,7 +62,7 @@ module top_pipe_hpm_tb;
         check(7, 32'd3, "mem: stores");
 
         // [8] 3 load-use pairs
-        check(8, 32'd3, "load-use: load-use");
+        check(8, 32'd6, "load-use: load-use");  // 2 bubbles each
         check(9, 32'd0, "load-use: div busy");
         check(10, 32'd0, "load-use: ex hold");
         check(11, 32'd0, "load-use: redirects");
@@ -102,12 +102,12 @@ module top_pipe_hpm_tb;
         check(39, 32'd0, "div: stores");
 
         // [40] killed instrs in a trap's shadow don't count
-        check(40, 32'd1, "shadow: load-use");
+        check(40, 32'd3, "shadow: load-use");  // 1 stall before ecall hits M2
         check(41, 32'd0, "shadow: div busy");
         check(42, 32'd0, "shadow: ex hold");
-        check(43, 32'd5, "shadow: redirects");
+        check(43, 32'd4, "shadow: redirects");  // counted at retire
         check(44, 32'd6, "shadow: branches");
-        check(45, 32'd21, "shadow: flushed");
+        check(45, 32'd24, "shadow: flushed");  // flush kills M1 too
         check(46, 32'd2, "shadow: loads");
         check(47, 32'd5, "shadow: stores");
 
@@ -115,9 +115,9 @@ module top_pipe_hpm_tb;
         check(48, 32'd2, "trap: traps");
         check(49, 32'd1, "trap: exceptions");
         check(50, 32'd0, "trap: mmu stall");
-        check(51, 32'd11, "trap: flushed");
+        check(51, 32'd15, "trap: flushed");  // flush kills M1 too
         check(52, 32'd2, "trap: branches");
-        check(53, 32'd11, "trap: flushed");
+        check(53, 32'd15, "trap: flushed");
         check(54, 32'd0, "trap: loads");
         check(55, 32'd3, "trap: stores");
 

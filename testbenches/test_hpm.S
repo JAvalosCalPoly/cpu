@@ -216,9 +216,11 @@ save:                           # a0 = where
 handler:
     csrr s1, mcause
     nop                         # no csr-use stall
+    nop
     bltz s1, irq
     csrr s1, mepc
     nop                         # no csr-use stall
+    nop
     addi s1, s1, 4              # skip ecall
     csrw mepc, s1
     mret

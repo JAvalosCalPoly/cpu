@@ -160,7 +160,7 @@ module top_pipe_asm_tb;
         // pipelined, so pc keeps fetching 230, 234, 238 then jumps back
         repeat (5) @(posedge clk);
         #1;
-        if (dut.u_core.pc < 32'h0000_0230 || dut.u_core.pc > 32'h0000_0238)
+        if (dut.u_core.pc < 32'h0000_0230 || dut.u_core.pc > 32'h0000_023c)  // loop is 230..23c
             $display("FAIL: final pc = %h", dut.u_core.pc);
         else $display("PASS: final pc = %h (spinning on end)", dut.u_core.pc);
 

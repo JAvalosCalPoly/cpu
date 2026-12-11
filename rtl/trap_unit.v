@@ -59,10 +59,10 @@ module trap_unit (
     assign mret_ok = mret && !mret_bad;
     assign sret_ok = sret && !sret_bad;
     assign cause = pf_win
-        ? (pf_store ? 32’d15 : 32’d13) : cause_early;
+        ? (pf_store ? 32'd15 : 32'd13) : cause_early;
     assign tval = pf_win ? va
-        : irq_e ? 32’d0 : ipf ? pc
-        : bad ? instr : ebreak ? pc : 32’d0;
+        : irq_e ? 32'd0 : ipf ? pc
+        : bad ? instr : ebreak ? pc : 32'd0;
     assign trap_target = take_trap ? trap_vec : sret ? sepc : mepc;
     assign tlb_flush = sfence && !take_trap;
     assign refetch = !take_trap && (xlate_csr || sfence || fencei);

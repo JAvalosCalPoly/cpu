@@ -26,9 +26,9 @@ module csr (
     output wire [31:0] satp_o,
     output wire        sum_o,
     output wire        mxr_o,
-    input wire [31:0] trap_cause_early,
-input wire trap_pf, // pf_win
-input wire trap_pf_store,
+    input  wire [31:0] trap_cause_early,  // cause without pf
+    input  wire        trap_pf,           // pf is the cause
+    input  wire        trap_pf_store,     // store pf (15)
     input  wire        retire,       // an instr finished this cycle
     input  wire [63:0] mtime         // from the timer, for time/timeh
 );
@@ -130,13 +130,11 @@ input wire trap_pf_store,
     // Sstc timer pending when STCE=1, otherwise fallback to mip.STIP
     wire s_timer_pending = menvcfgh_stce ? (mtime >= stimecmp) : mip_stip;
 
-wire deleg_e = trap_cause_early[31]
-? (trap_cause_early[4:0] == 5’b00101)
-: (priv != 2’b11)
-&& medeleg[trap_cause_early[4:0]];
-wire deleg_pf = (priv != 2’b11) &&
-(trap_pf_store ? medeleg[15] : medeleg[13]);
-wire to_s = trap_pf ? deleg_pf : deleg_e;
+    // pf only picks between two early answers
+    wire deleg_e = trap_cause_early[31] ? (trap_cause_early[4:0] == 5'b00101) :
+                   (priv != 2'b11) && medeleg[trap_cause_early[4:0]];
+    wire deleg_pf = (priv != 2'b11) && (trap_pf_store ? medeleg[15] : medeleg[13]);
+    wire to_s = trap_pf ? deleg_pf : deleg_e;
     wire m_on = (priv != 2'b11) || mstatus_mie;
     wire s_on = (priv == 2'b00) || (priv == 2'b01 && mstatus_sie);
     wire mti = timer_irq && mie_mtie;

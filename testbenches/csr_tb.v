@@ -46,6 +46,9 @@ module csr_tb;
         .satp_o(satp_o),
         .sum_o(sum_o),
         .mxr_o(mxr_o),
+        .trap_cause_early(trap_cause),  // tb has no pf
+        .trap_pf(1'b0),
+        .trap_pf_store(1'b0),
         .retire(1'b0),
         .mtime(mtime)
     );

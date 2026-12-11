@@ -9,6 +9,7 @@ module mmu (
     input  wire        req,        // load/store in EX
     input  wire        store,
     input  wire [31:0] va,
+    input  wire        walk_en,    // data walk allowed
     // from csr
     input  wire [ 1:0] priv,
     input  wire [31:0] satp,
@@ -56,7 +57,7 @@ module mmu (
 
     wire miss = req && xlate && !tlb_hit;
     wire i_miss = i_req && xlate && !itlb_hit;
-    wire start_d = miss && !ptw_busy && !ptw_done && !kill;  // data first
+    wire start_d = miss && walk_en && !ptw_busy && !ptw_done && !kill;  // data first
     wire start_i = i_miss && !miss && !ptw_busy && !ptw_done && !i_kill && !req;
     wire done_d = ptw_done && !owner;
     wire done_i = ptw_done && owner;

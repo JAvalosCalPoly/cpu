@@ -4,223 +4,225 @@ testbenches/test_hpm.elf:	file format elf32-littleriscv
 Disassembly of section .text:
 
 00000000 <_start>:
-       0: 40000f93     	addi	x31, x0, 0x400
-       4: fff00f13     	addi	x30, x0, -0x1
-       8: 28b01e93     	bseti	x29, x0, 0xb
-       c: 00000297     	auipc	x5, 0x0
-      10: 2f028293     	addi	x5, x5, 0x2f0
-      14: 30529073     	csrrw	x0, mtvec, x5
-      18: 00100293     	addi	x5, x0, 0x1
-      1c: 32329073     	csrrw	x0, mhpmevent3, x5
-      20: 00200293     	addi	x5, x0, 0x2
-      24: 32429073     	csrrw	x0, mhpmevent4, x5
-      28: 00300293     	addi	x5, x0, 0x3
-      2c: 32529073     	csrrw	x0, mhpmevent5, x5
-      30: 00500293     	addi	x5, x0, 0x5
-      34: 32629073     	csrrw	x0, mhpmevent6, x5
-      38: 00600293     	addi	x5, x0, 0x6
-      3c: 32729073     	csrrw	x0, mhpmevent7, x5
-      40: 00700293     	addi	x5, x0, 0x7
-      44: 32829073     	csrrw	x0, mhpmevent8, x5
-      48: 00800293     	addi	x5, x0, 0x8
-      4c: 32929073     	csrrw	x0, mhpmevent9, x5
-      50: 00900293     	addi	x5, x0, 0x9
-      54: 32a29073     	csrrw	x0, mhpmevent10, x5
-      58: 01100313     	addi	x6, x0, 0x11
-      5c: 320f1073     	csrrw	x0, mcountinhibit, x30
-      60: 234000ef     	jal	x1, 0x294 <clear>
-      64: 32001073     	csrrw	x0, mcountinhibit, x0
-      68: 00000013     	addi	x0, x0, 0x0
-      6c: 00000013     	addi	x0, x0, 0x0
-      70: 006ea023     	sw	x6, 0x0(x29)
-      74: 006ea223     	sw	x6, 0x4(x29)
-      78: 006e8423     	sb	x6, 0x8(x29)
-      7c: 000ea383     	lw	x7, 0x0(x29)
-      80: 004eae03     	lw	x28, 0x4(x29)
-      84: 008eae83     	lw	x29, 0x8(x29)
-      88: 00000013     	addi	x0, x0, 0x0
-      8c: 00000013     	addi	x0, x0, 0x0
-      90: 320f1073     	csrrw	x0, mcountinhibit, x30
-      94: 000f8513     	addi	x10, x31, 0x0
-      98: 220000ef     	jal	x1, 0x2b8 <save>
-      9c: 320f1073     	csrrw	x0, mcountinhibit, x30
-      a0: 1f4000ef     	jal	x1, 0x294 <clear>
-      a4: 32001073     	csrrw	x0, mcountinhibit, x0
-      a8: 00000013     	addi	x0, x0, 0x0
-      ac: 00000013     	addi	x0, x0, 0x0
-      b0: 000ea303     	lw	x6, 0x0(x29)
-      b4: 00130393     	addi	x7, x6, 0x1
-      b8: 004ea303     	lw	x6, 0x4(x29)
-      bc: 00130393     	addi	x7, x6, 0x1
-      c0: 008ea303     	lw	x6, 0x8(x29)
-      c4: 00130393     	addi	x7, x6, 0x1
-      c8: 00000013     	addi	x0, x0, 0x0
-      cc: 00000013     	addi	x0, x0, 0x0
-      d0: 320f1073     	csrrw	x0, mcountinhibit, x30
-      d4: 020f8513     	addi	x10, x31, 0x20
-      d8: 1e0000ef     	jal	x1, 0x2b8 <save>
-      dc: 00500313     	addi	x6, x0, 0x5
-      e0: 320f1073     	csrrw	x0, mcountinhibit, x30
-      e4: 1b0000ef     	jal	x1, 0x294 <clear>
-      e8: 32001073     	csrrw	x0, mcountinhibit, x0
-      ec: 00000013     	addi	x0, x0, 0x0
-      f0: 00000013     	addi	x0, x0, 0x0
+       0: 93 0f 00 40  	addi	x31, x0, 0x400
+       4: 13 0f f0 ff  	addi	x30, x0, -0x1
+       8: 93 1e b0 28  	<unknown>
+       c: 97 02 00 00  	auipc	x5, 0x0
+      10: 93 82 02 2f  	addi	x5, x5, 0x2f0
+      14: 73 90 52 30  	csrrw	x0, mtvec, x5
+      18: 93 02 10 00  	addi	x5, x0, 0x1
+      1c: 73 90 32 32  	csrrw	x0, mhpmevent3, x5
+      20: 93 02 20 00  	addi	x5, x0, 0x2
+      24: 73 90 42 32  	csrrw	x0, mhpmevent4, x5
+      28: 93 02 30 00  	addi	x5, x0, 0x3
+      2c: 73 90 52 32  	csrrw	x0, mhpmevent5, x5
+      30: 93 02 50 00  	addi	x5, x0, 0x5
+      34: 73 90 62 32  	csrrw	x0, mhpmevent6, x5
+      38: 93 02 60 00  	addi	x5, x0, 0x6
+      3c: 73 90 72 32  	csrrw	x0, mhpmevent7, x5
+      40: 93 02 70 00  	addi	x5, x0, 0x7
+      44: 73 90 82 32  	csrrw	x0, mhpmevent8, x5
+      48: 93 02 80 00  	addi	x5, x0, 0x8
+      4c: 73 90 92 32  	csrrw	x0, mhpmevent9, x5
+      50: 93 02 90 00  	addi	x5, x0, 0x9
+      54: 73 90 a2 32  	csrrw	x0, mhpmevent10, x5
+      58: 13 03 10 01  	addi	x6, x0, 0x11
+      5c: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+      60: ef 00 40 23  	jal	x1, 0x294 <clear>
+      64: 73 10 00 32  	csrrw	x0, mcountinhibit, x0
+      68: 13 00 00 00  	addi	x0, x0, 0x0
+      6c: 13 00 00 00  	addi	x0, x0, 0x0
+      70: 23 a0 6e 00  	sw	x6, 0x0(x29)
+      74: 23 a2 6e 00  	sw	x6, 0x4(x29)
+      78: 23 84 6e 00  	sb	x6, 0x8(x29)
+      7c: 83 a3 0e 00  	lw	x7, 0x0(x29)
+      80: 03 ae 4e 00  	lw	x28, 0x4(x29)
+      84: 83 ae 8e 00  	lw	x29, 0x8(x29)
+      88: 13 00 00 00  	addi	x0, x0, 0x0
+      8c: 13 00 00 00  	addi	x0, x0, 0x0
+      90: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+      94: 13 85 0f 00  	addi	x10, x31, 0x0
+      98: ef 00 00 22  	jal	x1, 0x2b8 <save>
+      9c: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+      a0: ef 00 40 1f  	jal	x1, 0x294 <clear>
+      a4: 73 10 00 32  	csrrw	x0, mcountinhibit, x0
+      a8: 13 00 00 00  	addi	x0, x0, 0x0
+      ac: 13 00 00 00  	addi	x0, x0, 0x0
+      b0: 03 a3 0e 00  	lw	x6, 0x0(x29)
+      b4: 93 03 13 00  	addi	x7, x6, 0x1
+      b8: 03 a3 4e 00  	lw	x6, 0x4(x29)
+      bc: 93 03 13 00  	addi	x7, x6, 0x1
+      c0: 03 a3 8e 00  	lw	x6, 0x8(x29)
+      c4: 93 03 13 00  	addi	x7, x6, 0x1
+      c8: 13 00 00 00  	addi	x0, x0, 0x0
+      cc: 13 00 00 00  	addi	x0, x0, 0x0
+      d0: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+      d4: 13 85 0f 02  	addi	x10, x31, 0x20
+      d8: ef 00 00 1e  	jal	x1, 0x2b8 <save>
+      dc: 13 03 50 00  	addi	x6, x0, 0x5
+      e0: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+      e4: ef 00 00 1b  	jal	x1, 0x294 <clear>
+      e8: 73 10 00 32  	csrrw	x0, mcountinhibit, x0
+      ec: 13 00 00 00  	addi	x0, x0, 0x0
+      f0: 13 00 00 00  	addi	x0, x0, 0x0
 
 000000f4 <loop>:
-      f4: fff30313     	addi	x6, x6, -0x1
-      f8: fe031ee3     	bne	x6, x0, 0xf4 <loop>
-      fc: 00000013     	addi	x0, x0, 0x0
-     100: 00000013     	addi	x0, x0, 0x0
-     104: 320f1073     	csrrw	x0, mcountinhibit, x30
-     108: 040f8513     	addi	x10, x31, 0x40
-     10c: 1ac000ef     	jal	x1, 0x2b8 <save>
-     110: 320f1073     	csrrw	x0, mcountinhibit, x30
-     114: 180000ef     	jal	x1, 0x294 <clear>
-     118: 32001073     	csrrw	x0, mcountinhibit, x0
-     11c: 00000013     	addi	x0, x0, 0x0
-     120: 00000013     	addi	x0, x0, 0x0
-     124: 16c000ef     	jal	x1, 0x290 <sub1>
-     128: 00000013     	addi	x0, x0, 0x0
-     12c: 00000013     	addi	x0, x0, 0x0
-     130: 320f1073     	csrrw	x0, mcountinhibit, x30
-     134: 060f8513     	addi	x10, x31, 0x60
-     138: 180000ef     	jal	x1, 0x2b8 <save>
-     13c: 06400313     	addi	x6, x0, 0x64
-     140: 00700393     	addi	x7, x0, 0x7
-     144: 320f1073     	csrrw	x0, mcountinhibit, x30
-     148: 14c000ef     	jal	x1, 0x294 <clear>
-     14c: 32001073     	csrrw	x0, mcountinhibit, x0
-     150: 00000013     	addi	x0, x0, 0x0
-     154: 00000013     	addi	x0, x0, 0x0
-     158: 02734e33     	div	x28, x6, x7
-     15c: 000e0e93     	addi	x29, x28, 0x0
-     160: 00000013     	addi	x0, x0, 0x0
-     164: 00000013     	addi	x0, x0, 0x0
-     168: 320f1073     	csrrw	x0, mcountinhibit, x30
-     16c: 080f8513     	addi	x10, x31, 0x80
-     170: 148000ef     	jal	x1, 0x2b8 <save>
-     174: 02004937     	lui	x18, 0x2004
-     178: 08000293     	addi	x5, x0, 0x80
-     17c: 3042a073     	csrrs	x0, mie, x5
-     180: 320f1073     	csrrw	x0, mcountinhibit, x30
-     184: 110000ef     	jal	x1, 0x294 <clear>
-     188: 32001073     	csrrw	x0, mcountinhibit, x0
-     18c: 00000013     	addi	x0, x0, 0x0
-     190: 00000013     	addi	x0, x0, 0x0
-     194: 00000073     	ecall
-     198: 000ea303     	lw	x6, 0x0(x29)
-     19c: 00130393     	addi	x7, x6, 0x1
-     1a0: 00000073     	ecall
-     1a4: 000f9263     	bne	x31, x0, 0x1a8 <loop+0xb4>
-     1a8: 00092223     	sw	x0, 0x4(x18)
-     1ac: 00092023     	sw	x0, 0x0(x18)
-     1b0: 30046073     	csrrsi	x0, mstatus, 0x8
-     1b4: 00000263     	beq	x0, x0, 0x1b8 <loop+0xc4>
-     1b8: 00092223     	sw	x0, 0x4(x18)
-     1bc: 000ea303     	lw	x6, 0x0(x29)
-     1c0: 00000013     	addi	x0, x0, 0x0
-     1c4: 00000013     	addi	x0, x0, 0x0
-     1c8: 320f1073     	csrrw	x0, mcountinhibit, x30
-     1cc: 0a0f8513     	addi	x10, x31, 0xa0
-     1d0: 0e8000ef     	jal	x1, 0x2b8 <save>
-     1d4: 30047073     	csrrci	x0, mstatus, 0x8
-     1d8: 00a00293     	addi	x5, x0, 0xa
-     1dc: 32329073     	csrrw	x0, mhpmevent3, x5
-     1e0: 00b00293     	addi	x5, x0, 0xb
-     1e4: 32429073     	csrrw	x0, mhpmevent4, x5
-     1e8: 00400293     	addi	x5, x0, 0x4
-     1ec: 32529073     	csrrw	x0, mhpmevent5, x5
-     1f0: 00700293     	addi	x5, x0, 0x7
-     1f4: 32629073     	csrrw	x0, mhpmevent6, x5
-     1f8: 320f1073     	csrrw	x0, mcountinhibit, x30
-     1fc: 098000ef     	jal	x1, 0x294 <clear>
-     200: 32001073     	csrrw	x0, mcountinhibit, x0
-     204: 00000013     	addi	x0, x0, 0x0
-     208: 00000013     	addi	x0, x0, 0x0
-     20c: 00000073     	ecall
-     210: 00092223     	sw	x0, 0x4(x18)
-     214: 00092023     	sw	x0, 0x0(x18)
-     218: 30046073     	csrrsi	x0, mstatus, 0x8
-     21c: 00000013     	addi	x0, x0, 0x0
-     220: 00000013     	addi	x0, x0, 0x0
-     224: 320f1073     	csrrw	x0, mcountinhibit, x30
-     228: 0c0f8513     	addi	x10, x31, 0xc0
-     22c: 08c000ef     	jal	x1, 0x2b8 <save>
-     230: 30047073     	csrrci	x0, mstatus, 0x8
-     234: 7f800293     	addi	x5, x0, 0x7f8
-     238: 320f1073     	csrrw	x0, mcountinhibit, x30
-     23c: 058000ef     	jal	x1, 0x294 <clear>
-     240: 32001073     	csrrw	x0, mcountinhibit, x0
-     244: 00000013     	addi	x0, x0, 0x0
-     248: 00000013     	addi	x0, x0, 0x0
-     24c: 32029073     	csrrw	x0, mcountinhibit, x5
-     250: 000ea303     	lw	x6, 0x0(x29)
-     254: 00130393     	addi	x7, x6, 0x1
-     258: 00000073     	ecall
-     25c: 320f1073     	csrrw	x0, mcountinhibit, x30
-     260: b03022f3     	csrrs	x5, mhpmcounter3, x0
-     264: 0e5fa023     	sw	x5, 0xe0(x31)
-     268: b04022f3     	csrrs	x5, mhpmcounter4, x0
-     26c: 0e5fa223     	sw	x5, 0xe4(x31)
-     270: b05022f3     	csrrs	x5, mhpmcounter5, x0
-     274: 0e5fa423     	sw	x5, 0xe8(x31)
-     278: b06022f3     	csrrs	x5, mhpmcounter6, x0
-     27c: 0e5fa623     	sw	x5, 0xec(x31)
-     280: d0e002b7     	lui	x5, 0xd0e00
-     284: 00d28293     	addi	x5, x5, 0xd
-     288: 0e5fa823     	sw	x5, 0xf0(x31)
-     28c: 09c0006f     	jal	x0, 0x328 <end>
+      f4: 13 03 f3 ff  	addi	x6, x6, -0x1
+      f8: e3 1e 03 fe  	bne	x6, x0, 0xf4 <loop>
+      fc: 13 00 00 00  	addi	x0, x0, 0x0
+     100: 13 00 00 00  	addi	x0, x0, 0x0
+     104: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     108: 13 85 0f 04  	addi	x10, x31, 0x40
+     10c: ef 00 c0 1a  	jal	x1, 0x2b8 <save>
+     110: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     114: ef 00 00 18  	jal	x1, 0x294 <clear>
+     118: 73 10 00 32  	csrrw	x0, mcountinhibit, x0
+     11c: 13 00 00 00  	addi	x0, x0, 0x0
+     120: 13 00 00 00  	addi	x0, x0, 0x0
+     124: ef 00 c0 16  	jal	x1, 0x290 <sub1>
+     128: 13 00 00 00  	addi	x0, x0, 0x0
+     12c: 13 00 00 00  	addi	x0, x0, 0x0
+     130: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     134: 13 85 0f 06  	addi	x10, x31, 0x60
+     138: ef 00 00 18  	jal	x1, 0x2b8 <save>
+     13c: 13 03 40 06  	addi	x6, x0, 0x64
+     140: 93 03 70 00  	addi	x7, x0, 0x7
+     144: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     148: ef 00 c0 14  	jal	x1, 0x294 <clear>
+     14c: 73 10 00 32  	csrrw	x0, mcountinhibit, x0
+     150: 13 00 00 00  	addi	x0, x0, 0x0
+     154: 13 00 00 00  	addi	x0, x0, 0x0
+     158: 33 4e 73 02  	<unknown>
+     15c: 93 0e 0e 00  	addi	x29, x28, 0x0
+     160: 13 00 00 00  	addi	x0, x0, 0x0
+     164: 13 00 00 00  	addi	x0, x0, 0x0
+     168: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     16c: 13 85 0f 08  	addi	x10, x31, 0x80
+     170: ef 00 80 14  	jal	x1, 0x2b8 <save>
+     174: 37 49 00 02  	lui	x18, 0x2004
+     178: 93 02 00 08  	addi	x5, x0, 0x80
+     17c: 73 a0 42 30  	csrrs	x0, mie, x5
+     180: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     184: ef 00 00 11  	jal	x1, 0x294 <clear>
+     188: 73 10 00 32  	csrrw	x0, mcountinhibit, x0
+     18c: 13 00 00 00  	addi	x0, x0, 0x0
+     190: 13 00 00 00  	addi	x0, x0, 0x0
+     194: 73 00 00 00  	ecall
+     198: 03 a3 0e 00  	lw	x6, 0x0(x29)
+     19c: 93 03 13 00  	addi	x7, x6, 0x1
+     1a0: 73 00 00 00  	ecall
+     1a4: 63 92 0f 00  	bne	x31, x0, 0x1a8 <loop+0xb4>
+     1a8: 23 22 09 00  	sw	x0, 0x4(x18)
+     1ac: 23 20 09 00  	sw	x0, 0x0(x18)
+     1b0: 73 60 04 30  	csrrsi	x0, mstatus, 0x8
+     1b4: 63 02 00 00  	beq	x0, x0, 0x1b8 <loop+0xc4>
+     1b8: 23 22 09 00  	sw	x0, 0x4(x18)
+     1bc: 03 a3 0e 00  	lw	x6, 0x0(x29)
+     1c0: 13 00 00 00  	addi	x0, x0, 0x0
+     1c4: 13 00 00 00  	addi	x0, x0, 0x0
+     1c8: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     1cc: 13 85 0f 0a  	addi	x10, x31, 0xa0
+     1d0: ef 00 80 0e  	jal	x1, 0x2b8 <save>
+     1d4: 73 70 04 30  	csrrci	x0, mstatus, 0x8
+     1d8: 93 02 a0 00  	addi	x5, x0, 0xa
+     1dc: 73 90 32 32  	csrrw	x0, mhpmevent3, x5
+     1e0: 93 02 b0 00  	addi	x5, x0, 0xb
+     1e4: 73 90 42 32  	csrrw	x0, mhpmevent4, x5
+     1e8: 93 02 40 00  	addi	x5, x0, 0x4
+     1ec: 73 90 52 32  	csrrw	x0, mhpmevent5, x5
+     1f0: 93 02 70 00  	addi	x5, x0, 0x7
+     1f4: 73 90 62 32  	csrrw	x0, mhpmevent6, x5
+     1f8: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     1fc: ef 00 80 09  	jal	x1, 0x294 <clear>
+     200: 73 10 00 32  	csrrw	x0, mcountinhibit, x0
+     204: 13 00 00 00  	addi	x0, x0, 0x0
+     208: 13 00 00 00  	addi	x0, x0, 0x0
+     20c: 73 00 00 00  	ecall
+     210: 23 22 09 00  	sw	x0, 0x4(x18)
+     214: 23 20 09 00  	sw	x0, 0x0(x18)
+     218: 73 60 04 30  	csrrsi	x0, mstatus, 0x8
+     21c: 13 00 00 00  	addi	x0, x0, 0x0
+     220: 13 00 00 00  	addi	x0, x0, 0x0
+     224: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     228: 13 85 0f 0c  	addi	x10, x31, 0xc0
+     22c: ef 00 c0 08  	jal	x1, 0x2b8 <save>
+     230: 73 70 04 30  	csrrci	x0, mstatus, 0x8
+     234: 93 02 80 7f  	addi	x5, x0, 0x7f8
+     238: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     23c: ef 00 80 05  	jal	x1, 0x294 <clear>
+     240: 73 10 00 32  	csrrw	x0, mcountinhibit, x0
+     244: 13 00 00 00  	addi	x0, x0, 0x0
+     248: 13 00 00 00  	addi	x0, x0, 0x0
+     24c: 73 90 02 32  	csrrw	x0, mcountinhibit, x5
+     250: 03 a3 0e 00  	lw	x6, 0x0(x29)
+     254: 93 03 13 00  	addi	x7, x6, 0x1
+     258: 73 00 00 00  	ecall
+     25c: 73 10 0f 32  	csrrw	x0, mcountinhibit, x30
+     260: f3 22 30 b0  	csrrs	x5, mhpmcounter3, x0
+     264: 23 a0 5f 0e  	sw	x5, 0xe0(x31)
+     268: f3 22 40 b0  	csrrs	x5, mhpmcounter4, x0
+     26c: 23 a2 5f 0e  	sw	x5, 0xe4(x31)
+     270: f3 22 50 b0  	csrrs	x5, mhpmcounter5, x0
+     274: 23 a4 5f 0e  	sw	x5, 0xe8(x31)
+     278: f3 22 60 b0  	csrrs	x5, mhpmcounter6, x0
+     27c: 23 a6 5f 0e  	sw	x5, 0xec(x31)
+     280: b7 02 e0 d0  	lui	x5, 0xd0e00
+     284: 93 82 d2 00  	addi	x5, x5, 0xd
+     288: 23 a8 5f 0e  	sw	x5, 0xf0(x31)
+     28c: 6f 00 40 0a  	jal	x0, 0x330 <end>
 
 00000290 <sub1>:
-     290: 00008067     	jalr	x0, 0x0(x1)
+     290: 67 80 00 00  	jalr	x0, 0x0(x1)
 
 00000294 <clear>:
-     294: b0301073     	csrrw	x0, mhpmcounter3, x0
-     298: b0401073     	csrrw	x0, mhpmcounter4, x0
-     29c: b0501073     	csrrw	x0, mhpmcounter5, x0
-     2a0: b0601073     	csrrw	x0, mhpmcounter6, x0
-     2a4: b0701073     	csrrw	x0, mhpmcounter7, x0
-     2a8: b0801073     	csrrw	x0, mhpmcounter8, x0
-     2ac: b0901073     	csrrw	x0, mhpmcounter9, x0
-     2b0: b0a01073     	csrrw	x0, mhpmcounter10, x0
-     2b4: 00008067     	jalr	x0, 0x0(x1)
+     294: 73 10 30 b0  	csrrw	x0, mhpmcounter3, x0
+     298: 73 10 40 b0  	csrrw	x0, mhpmcounter4, x0
+     29c: 73 10 50 b0  	csrrw	x0, mhpmcounter5, x0
+     2a0: 73 10 60 b0  	csrrw	x0, mhpmcounter6, x0
+     2a4: 73 10 70 b0  	csrrw	x0, mhpmcounter7, x0
+     2a8: 73 10 80 b0  	csrrw	x0, mhpmcounter8, x0
+     2ac: 73 10 90 b0  	csrrw	x0, mhpmcounter9, x0
+     2b0: 73 10 a0 b0  	csrrw	x0, mhpmcounter10, x0
+     2b4: 67 80 00 00  	jalr	x0, 0x0(x1)
 
 000002b8 <save>:
-     2b8: b03022f3     	csrrs	x5, mhpmcounter3, x0
-     2bc: 00552023     	sw	x5, 0x0(x10)
-     2c0: b04022f3     	csrrs	x5, mhpmcounter4, x0
-     2c4: 00552223     	sw	x5, 0x4(x10)
-     2c8: b05022f3     	csrrs	x5, mhpmcounter5, x0
-     2cc: 00552423     	sw	x5, 0x8(x10)
-     2d0: b06022f3     	csrrs	x5, mhpmcounter6, x0
-     2d4: 00552623     	sw	x5, 0xc(x10)
-     2d8: b07022f3     	csrrs	x5, mhpmcounter7, x0
-     2dc: 00552823     	sw	x5, 0x10(x10)
-     2e0: b08022f3     	csrrs	x5, mhpmcounter8, x0
-     2e4: 00552a23     	sw	x5, 0x14(x10)
-     2e8: b09022f3     	csrrs	x5, mhpmcounter9, x0
-     2ec: 00552c23     	sw	x5, 0x18(x10)
-     2f0: b0a022f3     	csrrs	x5, mhpmcounter10, x0
-     2f4: 00552e23     	sw	x5, 0x1c(x10)
-     2f8: 00008067     	jalr	x0, 0x0(x1)
+     2b8: f3 22 30 b0  	csrrs	x5, mhpmcounter3, x0
+     2bc: 23 20 55 00  	sw	x5, 0x0(x10)
+     2c0: f3 22 40 b0  	csrrs	x5, mhpmcounter4, x0
+     2c4: 23 22 55 00  	sw	x5, 0x4(x10)
+     2c8: f3 22 50 b0  	csrrs	x5, mhpmcounter5, x0
+     2cc: 23 24 55 00  	sw	x5, 0x8(x10)
+     2d0: f3 22 60 b0  	csrrs	x5, mhpmcounter6, x0
+     2d4: 23 26 55 00  	sw	x5, 0xc(x10)
+     2d8: f3 22 70 b0  	csrrs	x5, mhpmcounter7, x0
+     2dc: 23 28 55 00  	sw	x5, 0x10(x10)
+     2e0: f3 22 80 b0  	csrrs	x5, mhpmcounter8, x0
+     2e4: 23 2a 55 00  	sw	x5, 0x14(x10)
+     2e8: f3 22 90 b0  	csrrs	x5, mhpmcounter9, x0
+     2ec: 23 2c 55 00  	sw	x5, 0x18(x10)
+     2f0: f3 22 a0 b0  	csrrs	x5, mhpmcounter10, x0
+     2f4: 23 2e 55 00  	sw	x5, 0x1c(x10)
+     2f8: 67 80 00 00  	jalr	x0, 0x0(x1)
 
 000002fc <handler>:
-     2fc: 342024f3     	csrrs	x9, mcause, x0
-     300: 00000013     	addi	x0, x0, 0x0
-     304: 0004cc63     	blt	x9, x0, 0x31c <irq>
-     308: 341024f3     	csrrs	x9, mepc, x0
-     30c: 00000013     	addi	x0, x0, 0x0
-     310: 00448493     	addi	x9, x9, 0x4
-     314: 34149073     	csrrw	x0, mepc, x9
-     318: 30200073     	mret
+     2fc: f3 24 20 34  	csrrs	x9, mcause, x0
+     300: 13 00 00 00  	addi	x0, x0, 0x0
+     304: 13 00 00 00  	addi	x0, x0, 0x0
+     308: 63 ce 04 00  	blt	x9, x0, 0x324 <irq>
+     30c: f3 24 10 34  	csrrs	x9, mepc, x0
+     310: 13 00 00 00  	addi	x0, x0, 0x0
+     314: 13 00 00 00  	addi	x0, x0, 0x0
+     318: 93 84 44 00  	addi	x9, x9, 0x4
+     31c: 73 90 14 34  	csrrw	x0, mepc, x9
+     320: 73 00 20 30  	mret
 
-0000031c <irq>:
-     31c: fff00493     	addi	x9, x0, -0x1
-     320: 00992223     	sw	x9, 0x4(x18)
-     324: 30200073     	mret
+00000324 <irq>:
+     324: 93 04 f0 ff  	addi	x9, x0, -0x1
+     328: 23 22 99 00  	sw	x9, 0x4(x18)
+     32c: 73 00 20 30  	mret
 
-00000328 <end>:
-     328: 0000006f     	jal	x0, 0x328 <end>
+00000330 <end>:
+     330: 6f 00 00 00  	jal	x0, 0x330 <end>
 
 testbenches/test_hpm.elf:	file format elf32-littleriscv
 00000000 T _start
@@ -229,7 +231,7 @@ testbenches/test_hpm.elf:	file format elf32-littleriscv
 00000294 t clear
 000002b8 t save
 000002fc t handler
-0000031c t irq
-00000328 t end
-00000330 B __bss_end
-00000330 B __bss_start
+00000324 t irq
+00000330 t end
+00000340 B __bss_end
+00000340 B __bss_start

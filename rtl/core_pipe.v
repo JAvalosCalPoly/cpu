@@ -72,6 +72,26 @@ module core_pipe #(
     reg ex_mem_ipf;
     reg ex_mem_fencei;
     reg ex_mem_cti;  // branch/jump
+    reg ex_mem_taken;  // redirected in EX
+
+    //M1/M2
+    reg m2_valid;
+    reg [31:0] m2_alu_result, m2_multdiv_result, m2_rs2_data, m2_pc_plus4;
+    reg m2_is_csr, m2_csr_we;
+    reg [11:0] m2_csr_addr;
+    reg [31:0] m2_csr_src;
+    reg [ 4:0] m2_rd;
+    reg [ 2:0] m2_funct3;
+    reg [ 1:0] m2_wb_sel;
+    reg m2_mem_read, m2_mem_write, m2_reg_write;
+    reg m2_illegal, m2_ecall, m2_ebreak, m2_mret, m2_sret;
+    reg [31:0] m2_instr;
+    reg m2_sfence, m2_ipf, m2_fencei, m2_cti, m2_taken;
+    reg [31:0] m2_va, m2_pa;  // ld/st addr
+    reg m2_fault;  // page fault
+    reg m2_miss;  // needs mmu: walk or port busy
+    reg m2_is_lr, m2_is_sc, m2_is_amo;
+    reg [4:0] m2_funct5;
 
     //MEM/WB
     reg [31:0] mem_wb_alu_result, mem_wb_multdiv_result, mem_wb_pc_plus4;
@@ -89,7 +109,10 @@ module core_pipe #(
     wire stall, ex_busy;
     wire mmu_stall, mmu_fault, ptw_busy;  // dtlb miss / page fault
     wire ex_hold = ex_busy;  // hold IF ID EX
-    wire mem_hold = mmu_stall || atom_busy;  // dtlb miss or amo read
+    wire m2_walk = m2_valid && m2_miss;  // m2 redoes lookup
+    wire m1_req = ex_mem_valid && (ex_mem_mem_read || ex_mem_mem_write);  // ld/st in M1
+    wire m2_port = m2_valid && (m2_mem_read || m2_mem_write);  // M2 uses port
+    wire mem_hold = m2_walk || atom_busy;  // all from regs
     wire ex_redirect_raw;
     wire [31:0] ex_rs1, ex_rs2;  // forwarded operands
     wire [31:0] csr_satp;
@@ -102,7 +125,7 @@ module core_pipe #(
     wire [31:0] mem_cause, mem_tval, trap_target, fetch_addr;
     wire refetch, tlb_flush;
     wire mem_flush = mem_trap || refetch;  // flush younger instrs
-    wire [31:0] flush_target = mem_trap ? trap_target : ex_mem_pc_plus4;  // trap or pc+4
+    wire [31:0] flush_target = mem_trap ? trap_target : m2_pc_plus4;  // trap or pc+4
 
 
     wire [31:0] fetch_pa;  // translated fetch
@@ -136,8 +159,8 @@ module core_pipe #(
         end
     end
     assign if_pc_plus4 = pc + 4;
-    assign load_commit = ex_mem_valid && ex_mem_mem_read && !mem_trap && !mem_hold;
-    assign commit_addr = mmu_pa;  // physical, for mmio
+    assign load_commit = m2_valid && m2_mem_read && !mem_trap && !mem_hold;
+    assign commit_addr = m2_pa;  // physical, for mmio
 
     // F2 -> ID
     always @(posedge clk or posedge rst) begin
@@ -183,6 +206,8 @@ module core_pipe #(
         .id_ex_wb_sel(id_ex_wb_sel),
         .id_ex_funct3(id_ex_funct3),
         .id_ex_rd(id_ex_rd),
+        .m1_late(ex_mem_mem_read || ex_mem_is_sc || ex_mem_is_amo || ex_mem_is_csr),
+        .m1_rd(ex_mem_rd),
         .id_rs1(id_rs1),
         .id_rs2(id_rs2),
         .stall(stall)
@@ -359,6 +384,12 @@ module core_pipe #(
         .ex_mem_alu_result(ex_mem_alu_result),
         .ex_mem_multdiv_result(ex_mem_multdiv_result),
         .ex_mem_pc_plus4(ex_mem_pc_plus4),
+        .m2_reg_write(m2_reg_write),
+        .m2_rd(m2_rd),
+        .m2_wb_sel(m2_wb_sel),
+        .m2_alu_result(m2_alu_result),
+        .m2_multdiv_result(m2_multdiv_result),
+        .m2_pc_plus4(m2_pc_plus4),
         .mem_wb_reg_write(mem_wb_reg_write),
         .mem_wb_rd(mem_wb_rd),
         .wb_data(wb_data),
@@ -441,9 +472,10 @@ module core_pipe #(
         .i_pa(fetch_pa),
         .i_ok(i_ok),
         .i_fault(i_fault),
-        .req(ex_mem_valid && (ex_mem_mem_read || ex_mem_mem_write)),
-        .store(ex_mem_mem_write),
-        .va(ex_mem_va),
+        .req(m2_walk || m1_req || m2_port),  // m2_port blocks i-walk
+        .store(m2_walk ? m2_mem_write : ex_mem_mem_write),
+        .va(m2_walk ? m2_va : ex_mem_va),  // replay m2
+        .walk_en(m2_walk),  // d-walk only from m2
         .priv(priv_o),
         .satp(csr_satp),
         .sum(csr_sum),
@@ -460,13 +492,13 @@ module core_pipe #(
     atomic_unit u_atomic_unit (
         .clk(clk),
         .rst(rst),
-        .is_lr(ex_mem_valid && ex_mem_is_lr),
-        .is_sc(ex_mem_valid && ex_mem_is_sc),
-        .is_amo(ex_mem_valid && ex_mem_is_amo),
-        .funct5(ex_mem_funct5),
-        .pa(mmu_pa),
-        .rs2(ex_mem_rs2_data),
-        .go(!mmu_stall && !mmu_fault),
+        .is_lr(m2_valid && m2_is_lr),
+        .is_sc(m2_valid && m2_is_sc),
+        .is_amo(m2_valid && m2_is_amo),
+        .funct5(m2_funct5),
+        .pa(m2_pa),
+        .rs2(m2_rs2_data),
+        .go(!m2_miss && !m2_fault),
         .advance(!mem_flush && !mem_hold),
         .clear(mem_flush),
         .mem_rdata(mem_rdata),
@@ -508,6 +540,7 @@ module core_pipe #(
             ex_mem_ipf            <= 0;
             ex_mem_fencei         <= 0;
             ex_mem_cti            <= 0;
+            ex_mem_taken          <= 0;
         end else if (mem_hold && !mem_flush) begin
             // hold: MEM instr stays
         end else if (mem_flush || ex_hold) begin
@@ -531,6 +564,7 @@ module core_pipe #(
             ex_mem_ipf       <= 0;
             ex_mem_fencei    <= 0;
             ex_mem_cti       <= 0;
+            ex_mem_taken     <= 0;
         end else begin
             ex_mem_valid          <= id_ex_valid;  // valid instruction moving into MEM stage
             ex_mem_alu_result     <= ex_alu_result;
@@ -562,33 +596,151 @@ module core_pipe #(
             ex_mem_ipf            <= id_ex_ipf;
             ex_mem_fencei         <= id_ex_fencei;
             ex_mem_cti            <= id_ex_branch || id_ex_jal || id_ex_jalr;
+            ex_mem_taken          <= ex_redirect;
         end
     end
 
-    //MEM
-    wire mem_is_mul = (ex_mem_wb_sel == 2'b11) && !ex_mem_funct3[2];  // mul in MEM
-    wire [31:0] mem_pc = ex_mem_pc_plus4 - 32'd4;  // pc of instr in MEM
+    //M1: dtlb lookup, mul finishes
+    wire m1_is_mul = (ex_mem_wb_sel == 2'b11) && !ex_mem_funct3[2];  // mul in M1
+    // mul result changes if M1 holds, keep first one
+    reg m1_fresh;
+    reg [31:0] m1_mul_q;
+    always @(posedge clk or posedge rst) begin
+        if (rst) m1_fresh <= 0;
+        else m1_fresh <= !(mem_hold && !mem_flush);
+    end
+    always @(posedge clk) if (m1_fresh) m1_mul_q <= mem_mul_result;
+    wire [31:0] m1_mul = m1_fresh ? mem_mul_result : m1_mul_q;
+
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            m2_valid          <= 0;
+            m2_alu_result     <= 0;
+            m2_multdiv_result <= 0;
+            m2_rs2_data       <= 0;
+            m2_pc_plus4       <= 0;
+            m2_rd             <= 0;
+            m2_funct3         <= 0;
+            m2_wb_sel         <= 0;
+            m2_mem_read       <= 0;
+            m2_mem_write      <= 0;
+            m2_reg_write      <= 0;
+            m2_is_csr         <= 0;
+            m2_csr_we         <= 0;
+            m2_csr_addr       <= 0;
+            m2_csr_src        <= 0;
+            m2_illegal        <= 0;
+            m2_ecall          <= 0;
+            m2_ebreak         <= 0;
+            m2_mret           <= 0;
+            m2_sret           <= 0;
+            m2_instr          <= 0;
+            m2_sfence         <= 0;
+            m2_ipf            <= 0;
+            m2_fencei         <= 0;
+            m2_cti            <= 0;
+            m2_taken          <= 0;
+            m2_va             <= 0;
+            m2_pa             <= 0;
+            m2_fault          <= 0;
+            m2_miss           <= 0;
+            m2_is_lr          <= 0;
+            m2_is_sc          <= 0;
+            m2_is_amo         <= 0;
+            m2_funct5         <= 0;
+        end else if (mem_flush) begin  // bubble
+            m2_valid     <= 0;
+            m2_reg_write <= 0;
+            m2_mem_read  <= 0;
+            m2_mem_write <= 0;
+            m2_rd        <= 0;
+            m2_is_csr    <= 0;
+            m2_csr_we    <= 0;
+            m2_illegal   <= 0;
+            m2_ecall     <= 0;
+            m2_ebreak    <= 0;
+            m2_mret      <= 0;
+            m2_sret      <= 0;
+            m2_instr     <= 0;
+            m2_sfence    <= 0;
+            m2_ipf       <= 0;
+            m2_fencei    <= 0;
+            m2_cti       <= 0;
+            m2_taken     <= 0;
+            m2_fault     <= 0;
+            m2_miss      <= 0;
+            m2_is_lr     <= 0;
+            m2_is_sc     <= 0;
+            m2_is_amo    <= 0;
+        end else if (m2_walk) begin  // replay lookup on m2_va
+            m2_pa    <= mmu_pa;
+            m2_fault <= mmu_fault;
+            m2_miss  <= mmu_stall;
+        end else if (mem_hold) begin
+            // amo read: hold
+        end else begin
+            m2_valid          <= ex_mem_valid;
+            m2_alu_result     <= ex_mem_alu_result;
+            m2_multdiv_result <= m1_is_mul ? m1_mul : ex_mem_multdiv_result;
+            m2_rs2_data       <= ex_mem_rs2_data;
+            m2_pc_plus4       <= ex_mem_pc_plus4;
+            m2_rd             <= ex_mem_rd;
+            m2_funct3         <= ex_mem_funct3;
+            m2_wb_sel         <= ex_mem_wb_sel;
+            m2_mem_read       <= ex_mem_mem_read;
+            m2_mem_write      <= ex_mem_mem_write;
+            m2_reg_write      <= ex_mem_reg_write;
+            m2_is_csr         <= ex_mem_is_csr;
+            m2_csr_we         <= ex_mem_csr_we;
+            m2_csr_addr       <= ex_mem_csr_addr;
+            m2_csr_src        <= ex_mem_csr_src;
+            m2_illegal        <= ex_mem_illegal;
+            m2_ecall          <= ex_mem_ecall;
+            m2_ebreak         <= ex_mem_ebreak;
+            m2_mret           <= ex_mem_mret;
+            m2_sret           <= ex_mem_sret;
+            m2_instr          <= ex_mem_instr;
+            m2_sfence         <= ex_mem_sfence;
+            m2_ipf            <= ex_mem_ipf;
+            m2_fencei         <= ex_mem_fencei;
+            m2_cti            <= ex_mem_cti;
+            m2_taken          <= ex_mem_taken;
+            m2_va             <= ex_mem_va;
+            m2_pa             <= mmu_pa;
+            m2_fault          <= m1_req && mmu_fault;
+            m2_miss           <= m1_req && mmu_stall;
+            m2_is_lr          <= ex_mem_is_lr;
+            m2_is_sc          <= ex_mem_is_sc;
+            m2_is_amo         <= ex_mem_is_amo;
+            m2_funct5         <= ex_mem_funct5;
+        end
+    end
+
+    //M2: memory, trap, csr
+    wire [31:0] mem_pc = m2_pc_plus4 - 32'd4;  // pc of instr in M2
+    wire [31:0] mem_cause_early;  // cause without pf
+    wire mem_pf_win;  // pf is the cause
     trap_unit u_trap (
         .priv(priv_o),
-        .valid(ex_mem_valid),
-        .mem_write(ex_mem_mem_write),
-        .illegal(ex_mem_illegal),
-        .ecall(ex_mem_ecall),
-        .ebreak(ex_mem_ebreak),
-        .mret(ex_mem_mret),
-        .sret(ex_mem_sret),
-        .is_csr(ex_mem_is_csr),
+        .valid(m2_valid),
+        .mem_write(m2_mem_write),
+        .illegal(m2_illegal),
+        .ecall(m2_ecall),
+        .ebreak(m2_ebreak),
+        .mret(m2_mret),
+        .sret(m2_sret),
+        .is_csr(m2_is_csr),
         .csr_valid(csr_valid),
         .int_pending(csr_int_pending),
         .int_cause(csr_int_cause),
-        .instr(ex_mem_instr),
+        .instr(m2_instr),
         .pc(mem_pc),
         .trap_vec(csr_trap_vec),
         .mepc(csr_mepc),
         .sepc(csr_sepc),
-        .pf(mmu_fault),
-        .pf_store(ex_mem_mem_write),
-        .va(ex_mem_va),
+        .pf(m2_valid && m2_fault),
+        .pf_store(m2_mem_write),
+        .va(m2_va),
         .take_trap(take_trap),
         .mem_trap(mem_trap),
         .mret_ok(mret_ok),
@@ -596,20 +748,22 @@ module core_pipe #(
         .cause(mem_cause),
         .tval(mem_tval),
         .trap_target(trap_target),
-        .sfence(ex_mem_sfence),
-        .csr_we(ex_mem_csr_we),
-        .csr_addr(ex_mem_csr_addr),
+        .sfence(m2_sfence),
+        .csr_we(m2_csr_we),
+        .csr_addr(m2_csr_addr),
         .refetch(refetch),
         .tlb_flush(tlb_flush),
-        .ipf(ex_mem_ipf),
-        .fencei(ex_mem_fencei)
+        .ipf(m2_ipf),
+        .fencei(m2_fencei),
+        .cause_early(mem_cause_early),
+        .pf_win(mem_pf_win)
     );
-    assign mem_addr  = ptw_busy ? ptw_addr : mmu_pa;  // walker owns port
-    assign mem_wdata = ex_mem_is_amo ? atom_wdata : ex_mem_rs2_data;
-    wire store_en = ex_mem_is_amo ? atom_amo_wr : ex_mem_is_sc ? atom_sc_ok : ex_mem_mem_write;
-    assign mem_write  = ex_mem_valid && store_en && !mmu_stall && !mmu_fault && !ptw_busy;  // no bad store
-    assign mem_read   = ptw_busy || (ex_mem_valid && (ex_mem_mem_read || ex_mem_is_amo));
-    assign mem_funct3 = ptw_busy ? 3'b010 : ex_mem_funct3;  // walker reads words
+    assign mem_addr  = ptw_busy ? ptw_addr : m2_pa;  // walker owns port
+    assign mem_wdata = m2_is_amo ? atom_wdata : m2_rs2_data;
+    wire store_en = m2_is_amo ? atom_amo_wr : m2_is_sc ? atom_sc_ok : m2_mem_write;
+    assign mem_write  = m2_valid && store_en && !m2_miss && !m2_fault && !ptw_busy;  // no bad store
+    assign mem_read   = ptw_busy || (m2_valid && (m2_mem_read || m2_is_amo));
+    assign mem_funct3 = ptw_busy ? 3'b010 : m2_funct3;  // walker reads words
     wb_mux u_wb_mux (
         .sel(mem_wb_wb_sel),
         .alu_result(mem_wb_alu_result),
@@ -621,21 +775,21 @@ module core_pipe #(
     wire [31:0] mem_csr_rdata;  // old csr value
 
     // hpm events
-    wire mem_retire = ex_mem_valid && !take_trap && !mem_hold;  // instr in MEM retires
+    wire mem_retire = m2_valid && !take_trap && !mem_hold;  // instr in M2 retires
     wire [11:1] hpm_ev = {
         take_trap && !mem_cause[31],  // 11 exceptions
         take_trap,  // 10 traps
-        mem_retire && ex_mem_mem_write,  // 9 stores retired
-        mem_retire && ex_mem_mem_read,  // 8 loads retired
+        mem_retire && m2_mem_write,  // 9 stores retired
+        mem_retire && m2_mem_read,  // 8 loads retired
         1'b0,  // 7 uses hpm_flush
-        mem_retire && ex_mem_cti,  // 6 branches/jumps retired
-        ex_redirect && !mem_flush,  // 5 taken redirects
-        mmu_stall,  // 4 mmu stall cycles
+        mem_retire && m2_cti,  // 6 branches/jumps retired
+        mem_retire && m2_taken,  // 5 taken redirects, at retire
+        m2_walk,  // 4 mmu stall cycles
         ex_hold || mem_hold,  // 3 hold cycles
         div_busy,  // 2 div busy cycles
         stall && !ex_hold && !mem_hold && !mem_flush  // 1 load-use stall cycles
     };
-    wire [1:0] hpm_flush = mem_flush ? (if_id_valid + id_ex_valid) :  // kills ID, EX
+    wire [1:0] hpm_flush = mem_flush ? (if_id_valid + id_ex_valid + ex_mem_valid) :  // kills ID, EX, M1
     ex_redirect ? {1'b0, if_id_valid} : 2'b0;  // kills ID
 
     // hpm: register events
@@ -654,12 +808,15 @@ module core_pipe #(
     csr u_csr (
         .clk(clk),
         .rst(rst),
-        .addr(ex_mem_csr_addr),
-        .src(ex_mem_csr_src),
+        .addr(m2_csr_addr),
+        .src(m2_csr_src),
         .dst(mem_csr_rdata),
-        .we(ex_mem_csr_we),
-        .op(ex_mem_funct3[1:0]),
+        .we(m2_csr_we),
+        .op(m2_funct3[1:0]),
         .trap(take_trap),  // save epc/cause
+        .trap_cause_early(mem_cause_early),
+        .trap_pf(mem_pf_win),
+        .trap_pf_store(m2_mem_write),
         .retire(mem_retire),  // finishes next edge
         .trap_pc(mem_pc),
         .trap_cause(mem_cause),
@@ -690,12 +847,12 @@ module core_pipe #(
             mem_wb_wb_sel         <= 0;
             mem_wb_reg_write      <= 0;
         end else begin
-            mem_wb_alu_result     <= ex_mem_is_csr ? mem_csr_rdata : (ex_mem_is_sc || ex_mem_is_amo) ? atom_result : ex_mem_alu_result;
-            mem_wb_multdiv_result <= mem_is_mul ? mem_mul_result : ex_mem_multdiv_result;
-            mem_wb_pc_plus4 <= ex_mem_pc_plus4;
-            mem_wb_rd <= ex_mem_rd;
-            mem_wb_wb_sel <= ex_mem_wb_sel;
-            mem_wb_reg_write <= ex_mem_reg_write && !mem_trap && !mem_hold;
+            mem_wb_alu_result     <= m2_is_csr ? mem_csr_rdata : (m2_is_sc || m2_is_amo) ? atom_result : m2_alu_result;
+            mem_wb_multdiv_result <= m2_multdiv_result;
+            mem_wb_pc_plus4       <= m2_pc_plus4;
+            mem_wb_rd             <= m2_rd;
+            mem_wb_wb_sel         <= m2_wb_sel;
+            mem_wb_reg_write      <= m2_reg_write && !mem_trap && !mem_hold;
         end
     end
 

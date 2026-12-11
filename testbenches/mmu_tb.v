@@ -31,6 +31,7 @@ module mmu_tb;
         .req      (req),
         .store    (store),
         .va       (va),
+        .walk_en  (1'b1),
         .priv     (priv),
         .satp     (32'h8000_0400),  // Sv32, root at 0x00400000
         .sum      (1'b0),
