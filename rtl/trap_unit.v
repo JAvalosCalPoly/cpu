@@ -34,26 +34,35 @@ module trap_unit (
     output wire [31:0] tval,
     output wire [31:0] trap_target,
     output wire        refetch,      // flush younger, restart at pc+4
-    output wire        tlb_flush     // sfence.vma done
+    output wire        tlb_flush,     // sfence.vma done
+    output wire [31:0] cause_early,
+    output wire        pf_win
 );
     wire mret_bad = mret && (priv != 2'b11);  // mret from S or U
     wire sret_bad = sret && (priv == 2'b00);  // sret from U
     wire csr_bad = is_csr && !csr_valid;
     wire sfence_bad = sfence && (priv == 2'b00);  // sfence from U
     wire bad = illegal || csr_bad || mret_bad || sret_bad || sfence_bad;  // illegal instr
-    wire exc = bad || ecall || ebreak || pf || ipf;
+    wire exc_e = bad || ecall || ebreak || ipf;
     // interrupt: real instr, not a store, no exception
-    wire irq = int_pending && valid && !mem_write && !exc;
+    wire irq_e = int_pending && valid
+                && !mem_write && !exc_e;
+    assign pf_win = pf && !ipf && !bad;
     wire xlate_csr = csr_we && (csr_addr == 12'h180 || csr_addr == 12'h300 || csr_addr == 12'h100);  // satp, mstatus, sstatus
 
-    assign take_trap = exc || irq;
+    assign take_trap = exc_e || irq_e || pf;
+    assign cause_early = irq_e ? int_cause
+        : ipf ? 32'd12 : bad ? 32'd2
+        : ebreak ? 32'd3
+        : ecall ? (32'd8 + priv) : 32'd0;
     assign mem_trap = take_trap || mret || sret;
     assign mret_ok = mret && !mret_bad;
     assign sret_ok = sret && !sret_bad;
-    assign cause = irq ? int_cause : ipf ? 32'd12 : bad ? 32'd2 :
-               pf ? (pf_store ? 32'd15 : 32'd13) :  // store/load page fault
-        ebreak ? 32'd3 : ecall ? (32'd8 + priv) : 32'd0;
-    assign tval = irq ? 32'd0 : ipf ? pc : bad ? instr : pf ? va : ebreak ? pc : 32'd0;
+    assign cause = pf_win
+        ? (pf_store ? 32’d15 : 32’d13) : cause_early;
+    assign tval = pf_win ? va
+        : irq_e ? 32’d0 : ipf ? pc
+        : bad ? instr : ebreak ? pc : 32’d0;
     assign trap_target = take_trap ? trap_vec : sret ? sepc : mepc;
     assign tlb_flush = sfence && !take_trap;
     assign refetch = !take_trap && (xlate_csr || sfence || fencei);
