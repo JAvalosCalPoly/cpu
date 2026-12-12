@@ -4,152 +4,152 @@ testbenches/test_m2.elf:	file format elf32-littleriscv
 Disassembly of section .text:
 
 00000000 <_start>:
-       0: 93 0f 00 40  	addi	x31, x0, 0x400
-       4: 37 14 00 00  	lui	x8, 0x1
-       8: 93 02 80 02  	addi	x5, x0, 0x28
-       c: 23 20 54 00  	sw	x5, 0x0(x8)
-      10: 93 02 70 00  	addi	x5, x0, 0x7
-      14: 23 22 54 00  	sw	x5, 0x4(x8)
-      18: 03 23 04 00  	lw	x6, 0x0(x8)
-      1c: 93 03 13 00  	addi	x7, x6, 0x1
-      20: 23 a0 7f 00  	sw	x7, 0x0(x31)
-      24: 03 23 44 00  	lw	x6, 0x4(x8)
-      28: 13 00 00 00  	addi	x0, x0, 0x0
-      2c: 93 03 23 00  	addi	x7, x6, 0x2
-      30: 23 a2 7f 00  	sw	x7, 0x4(x31)
-      34: 93 02 50 05  	addi	x5, x0, 0x55
-      38: 73 90 02 34  	csrrw	x0, mscratch, x5
-      3c: 73 23 00 34  	csrrs	x6, mscratch, x0
-      40: 93 03 13 00  	addi	x7, x6, 0x1
-      44: 23 a4 7f 00  	sw	x7, 0x8(x31)
-      48: 73 23 00 34  	csrrs	x6, mscratch, x0
-      4c: 13 00 00 00  	addi	x0, x0, 0x0
-      50: 93 03 23 00  	addi	x7, x6, 0x2
-      54: 23 a6 7f 00  	sw	x7, 0xc(x31)
-      58: 13 0e 60 00  	addi	x28, x0, 0x6
-      5c: 93 0e 70 00  	addi	x29, x0, 0x7
-      60: 33 03 de 03  	<unknown>
-      64: 93 03 13 00  	addi	x7, x6, 0x1
-      68: 23 a8 7f 00  	sw	x7, 0x10(x31)
-      6c: 33 03 de 03  	<unknown>
-      70: 13 00 00 00  	addi	x0, x0, 0x0
-      74: 93 03 23 00  	addi	x7, x6, 0x2
-      78: 23 aa 7f 00  	sw	x7, 0x14(x31)
-      7c: 13 03 10 00  	addi	x6, x0, 0x1
-      80: 93 03 13 00  	addi	x7, x6, 0x1
-      84: 13 0e 23 00  	addi	x28, x6, 0x2
-      88: 93 0e 33 00  	addi	x29, x6, 0x3
-      8c: 33 8f c3 01  	add	x30, x7, x28
-      90: 33 0f df 01  	add	x30, x30, x29
-      94: 23 ac ef 01  	sw	x30, 0x18(x31)
-      98: 03 23 04 00  	lw	x6, 0x0(x8)
-      9c: 23 ae 6f 00  	sw	x6, 0x1c(x31)
-      a0: 6f 03 40 00  	jal	x6, 0xa4 <_start+0xa4>
-      a4: 93 03 03 00  	addi	x7, x6, 0x0
-      a8: 17 0e 00 00  	auipc	x28, 0x0
-      ac: 13 0e ce ff  	addi	x28, x28, -0x4
-      b0: b3 83 c3 41  	sub	x7, x7, x28
-      b4: 23 a0 7f 02  	sw	x7, 0x20(x31)
-      b8: 13 0e 40 06  	addi	x28, x0, 0x64
-      bc: 93 0e 70 00  	addi	x29, x0, 0x7
-      c0: 03 2f 44 00  	lw	x30, 0x4(x8)
-      c4: 33 43 ee 03  	<unknown>
-      c8: 93 03 03 00  	addi	x7, x6, 0x0
-      cc: 23 a2 7f 02  	sw	x7, 0x24(x31)
-      d0: b7 22 00 00  	lui	x5, 0x2
-      d4: 37 13 00 00  	lui	x6, 0x1
-      d8: 13 03 13 c0  	addi	x6, x6, -0x3ff
-      dc: 23 a0 62 00  	sw	x6, 0x0(x5)
-      e0: b7 32 00 00  	lui	x5, 0x3
-      e4: 13 03 f0 0c  	addi	x6, x0, 0xcf
-      e8: 23 a0 62 00  	sw	x6, 0x0(x5)
-      ec: 13 03 70 4c  	addi	x6, x0, 0x4c7
-      f0: 23 a2 62 00  	sw	x6, 0x4(x5)
-      f4: 37 13 00 00  	lui	x6, 0x1
-      f8: 13 03 73 8c  	addi	x6, x6, -0x739
-      fc: 23 a4 62 00  	sw	x6, 0x8(x5)
-     100: 37 13 00 00  	lui	x6, 0x1
-     104: 13 03 73 cc  	addi	x6, x6, -0x339
-     108: 23 a6 62 00  	sw	x6, 0xc(x5)
-     10c: 13 03 70 4c  	addi	x6, x0, 0x4c7
-     110: 23 aa 62 00  	sw	x6, 0x14(x5)
-     114: 23 ac 62 00  	sw	x6, 0x18(x5)
-     118: 23 ae 62 00  	sw	x6, 0x1c(x5)
-     11c: 23 a8 62 00  	sw	x6, 0x10(x5)
-     120: 97 02 00 00  	auipc	x5, 0x0
-     124: 93 82 02 10  	addi	x5, x5, 0x100
-     128: 73 90 52 30  	csrrw	x0, mtvec, x5
-     12c: b7 02 00 80  	lui	x5, 0x80000
-     130: 93 82 22 00  	addi	x5, x5, 0x2
-     134: 73 90 02 18  	csrrw	x0, satp, x5
-     138: 93 12 b0 28  	<unknown>
-     13c: 73 90 02 30  	csrrw	x0, mstatus, x5
-     140: 97 02 00 00  	auipc	x5, 0x0
-     144: 93 82 02 01  	addi	x5, x5, 0x10
-     148: 73 90 12 34  	csrrw	x0, mepc, x5
-     14c: 73 00 20 30  	mret
+       0: 40000f93     	addi	x31, x0, 0x400
+       4: 00001437     	lui	x8, 0x1
+       8: 02800293     	addi	x5, x0, 0x28
+       c: 00542023     	sw	x5, 0x0(x8)
+      10: 00700293     	addi	x5, x0, 0x7
+      14: 00542223     	sw	x5, 0x4(x8)
+      18: 00042303     	lw	x6, 0x0(x8)
+      1c: 00130393     	addi	x7, x6, 0x1
+      20: 007fa023     	sw	x7, 0x0(x31)
+      24: 00442303     	lw	x6, 0x4(x8)
+      28: 00000013     	addi	x0, x0, 0x0
+      2c: 00230393     	addi	x7, x6, 0x2
+      30: 007fa223     	sw	x7, 0x4(x31)
+      34: 05500293     	addi	x5, x0, 0x55
+      38: 34029073     	csrrw	x0, mscratch, x5
+      3c: 34002373     	csrrs	x6, mscratch, x0
+      40: 00130393     	addi	x7, x6, 0x1
+      44: 007fa423     	sw	x7, 0x8(x31)
+      48: 34002373     	csrrs	x6, mscratch, x0
+      4c: 00000013     	addi	x0, x0, 0x0
+      50: 00230393     	addi	x7, x6, 0x2
+      54: 007fa623     	sw	x7, 0xc(x31)
+      58: 00600e13     	addi	x28, x0, 0x6
+      5c: 00700e93     	addi	x29, x0, 0x7
+      60: 03de0333     	mul	x6, x28, x29
+      64: 00130393     	addi	x7, x6, 0x1
+      68: 007fa823     	sw	x7, 0x10(x31)
+      6c: 03de0333     	mul	x6, x28, x29
+      70: 00000013     	addi	x0, x0, 0x0
+      74: 00230393     	addi	x7, x6, 0x2
+      78: 007faa23     	sw	x7, 0x14(x31)
+      7c: 00100313     	addi	x6, x0, 0x1
+      80: 00130393     	addi	x7, x6, 0x1
+      84: 00230e13     	addi	x28, x6, 0x2
+      88: 00330e93     	addi	x29, x6, 0x3
+      8c: 01c38f33     	add	x30, x7, x28
+      90: 01df0f33     	add	x30, x30, x29
+      94: 01efac23     	sw	x30, 0x18(x31)
+      98: 00042303     	lw	x6, 0x0(x8)
+      9c: 006fae23     	sw	x6, 0x1c(x31)
+      a0: 0040036f     	jal	x6, 0xa4 <_start+0xa4>
+      a4: 00030393     	addi	x7, x6, 0x0
+      a8: 00000e17     	auipc	x28, 0x0
+      ac: ffce0e13     	addi	x28, x28, -0x4
+      b0: 41c383b3     	sub	x7, x7, x28
+      b4: 027fa023     	sw	x7, 0x20(x31)
+      b8: 06400e13     	addi	x28, x0, 0x64
+      bc: 00700e93     	addi	x29, x0, 0x7
+      c0: 00442f03     	lw	x30, 0x4(x8)
+      c4: 03ee4333     	div	x6, x28, x30
+      c8: 00030393     	addi	x7, x6, 0x0
+      cc: 027fa223     	sw	x7, 0x24(x31)
+      d0: 000022b7     	lui	x5, 0x2
+      d4: 00001337     	lui	x6, 0x1
+      d8: c0130313     	addi	x6, x6, -0x3ff
+      dc: 0062a023     	sw	x6, 0x0(x5)
+      e0: 000032b7     	lui	x5, 0x3
+      e4: 0cf00313     	addi	x6, x0, 0xcf
+      e8: 0062a023     	sw	x6, 0x0(x5)
+      ec: 4c700313     	addi	x6, x0, 0x4c7
+      f0: 0062a223     	sw	x6, 0x4(x5)
+      f4: 00001337     	lui	x6, 0x1
+      f8: 8c730313     	addi	x6, x6, -0x739
+      fc: 0062a423     	sw	x6, 0x8(x5)
+     100: 00001337     	lui	x6, 0x1
+     104: cc730313     	addi	x6, x6, -0x339
+     108: 0062a623     	sw	x6, 0xc(x5)
+     10c: 4c700313     	addi	x6, x0, 0x4c7
+     110: 0062aa23     	sw	x6, 0x14(x5)
+     114: 0062ac23     	sw	x6, 0x18(x5)
+     118: 0062ae23     	sw	x6, 0x1c(x5)
+     11c: 0062a823     	sw	x6, 0x10(x5)
+     120: 00000297     	auipc	x5, 0x0
+     124: 10028293     	addi	x5, x5, 0x100
+     128: 30529073     	csrrw	x0, mtvec, x5
+     12c: 800002b7     	lui	x5, 0x80000
+     130: 00228293     	addi	x5, x5, 0x2
+     134: 18029073     	csrrw	x0, satp, x5
+     138: 28b01293     	bseti	x5, x0, 0xb
+     13c: 30029073     	csrrw	x0, mstatus, x5
+     140: 00000297     	auipc	x5, 0x0
+     144: 01028293     	addi	x5, x5, 0x10
+     148: 34129073     	csrrw	x0, mepc, x5
+     14c: 30200073     	mret
 
 00000150 <s_code>:
-     150: 13 0e 60 00  	addi	x28, x0, 0x6
-     154: 93 0e 70 00  	addi	x29, x0, 0x7
-     158: 73 00 00 12  	sfence.vma	x0, x0
-     15c: 37 55 00 00  	lui	x10, 0x5
-     160: 13 06 40 06  	addi	x12, x0, 0x64
-     164: 93 06 30 00  	addi	x13, x0, 0x3
-     168: 03 23 05 00  	lw	x6, 0x0(x10)
-     16c: b3 03 de 03  	<unknown>
-     170: 33 07 d6 40  	sub	x14, x12, x13
-     174: 13 00 00 00  	addi	x0, x0, 0x0
-     178: 33 0f 73 00  	add	x30, x6, x7
-     17c: 23 a4 ef 03  	sw	x30, 0x28(x31)
-     180: 73 00 00 12  	sfence.vma	x0, x0
-     184: 37 65 00 00  	lui	x10, 0x6
-     188: 13 03 10 11  	addi	x6, x0, 0x111
-     18c: 93 03 20 22  	addi	x7, x0, 0x222
-     190: 23 24 65 00  	sw	x6, 0x8(x10)
-     194: 23 26 75 00  	sw	x7, 0xc(x10)
-     198: 03 2e 84 00  	lw	x28, 0x8(x8)
-     19c: 83 2e c4 00  	lw	x29, 0xc(x8)
-     1a0: 33 0f de 01  	add	x30, x28, x29
-     1a4: 23 a6 ef 03  	sw	x30, 0x2c(x31)
-     1a8: 73 00 00 12  	sfence.vma	x0, x0
-     1ac: 37 75 00 00  	lui	x10, 0x7
-     1b0: 13 03 50 00  	addi	x6, x0, 0x5
-     1b4: af 23 65 00  	<unknown>
-     1b8: 93 83 13 00  	addi	x7, x7, 0x1
-     1bc: 23 a8 7f 02  	sw	x7, 0x30(x31)
-     1c0: 03 2e 04 00  	lw	x28, 0x0(x8)
-     1c4: 23 aa cf 03  	sw	x28, 0x34(x31)
-     1c8: 73 00 00 12  	sfence.vma	x0, x0
-     1cc: 37 55 00 00  	lui	x10, 0x5
-     1d0: 13 05 45 00  	addi	x10, x10, 0x4
-     1d4: 2f 23 05 10  	<unknown>
-     1d8: 13 03 13 00  	addi	x6, x6, 0x1
-     1dc: af 23 65 18  	<unknown>
-     1e0: 23 ac 7f 02  	sw	x7, 0x38(x31)
-     1e4: 03 2e 44 00  	lw	x28, 0x4(x8)
-     1e8: 23 ae cf 03  	sw	x28, 0x3c(x31)
-     1ec: 2f 23 05 10  	<unknown>
-     1f0: b7 45 00 00  	lui	x11, 0x4
-     1f4: 93 85 45 00  	addi	x11, x11, 0x4
-     1f8: af a3 65 18  	<unknown>
-     1fc: 23 a0 7f 04  	sw	x7, 0x40(x31)
-     200: 73 00 00 12  	sfence.vma	x0, x0
-     204: 37 75 00 00  	lui	x10, 0x7
-     208: 13 0f 10 00  	addi	x30, x0, 0x1
-     20c: 03 23 05 00  	lw	x6, 0x0(x10)
-     210: 63 14 03 00  	bne	x6, x0, 0x218 <s_code+0xc8>
-     214: 13 0f 00 00  	addi	x30, x0, 0x0
-     218: 23 a2 ef 05  	sw	x30, 0x44(x31)
-     21c: 73 00 00 00  	ecall
+     150: 00600e13     	addi	x28, x0, 0x6
+     154: 00700e93     	addi	x29, x0, 0x7
+     158: 12000073     	sfence.vma	x0, x0
+     15c: 00005537     	lui	x10, 0x5
+     160: 06400613     	addi	x12, x0, 0x64
+     164: 00300693     	addi	x13, x0, 0x3
+     168: 00052303     	lw	x6, 0x0(x10)
+     16c: 03de03b3     	mul	x7, x28, x29
+     170: 40d60733     	sub	x14, x12, x13
+     174: 00000013     	addi	x0, x0, 0x0
+     178: 00730f33     	add	x30, x6, x7
+     17c: 03efa423     	sw	x30, 0x28(x31)
+     180: 12000073     	sfence.vma	x0, x0
+     184: 00006537     	lui	x10, 0x6
+     188: 11100313     	addi	x6, x0, 0x111
+     18c: 22200393     	addi	x7, x0, 0x222
+     190: 00652423     	sw	x6, 0x8(x10)
+     194: 00752623     	sw	x7, 0xc(x10)
+     198: 00842e03     	lw	x28, 0x8(x8)
+     19c: 00c42e83     	lw	x29, 0xc(x8)
+     1a0: 01de0f33     	add	x30, x28, x29
+     1a4: 03efa623     	sw	x30, 0x2c(x31)
+     1a8: 12000073     	sfence.vma	x0, x0
+     1ac: 00007537     	lui	x10, 0x7
+     1b0: 00500313     	addi	x6, x0, 0x5
+     1b4: 006523af     	amoadd.w	x7, x6, (x10)
+     1b8: 00138393     	addi	x7, x7, 0x1
+     1bc: 027fa823     	sw	x7, 0x30(x31)
+     1c0: 00042e03     	lw	x28, 0x0(x8)
+     1c4: 03cfaa23     	sw	x28, 0x34(x31)
+     1c8: 12000073     	sfence.vma	x0, x0
+     1cc: 00005537     	lui	x10, 0x5
+     1d0: 00450513     	addi	x10, x10, 0x4
+     1d4: 1005232f     	lr.w	x6, (x10)
+     1d8: 00130313     	addi	x6, x6, 0x1
+     1dc: 186523af     	sc.w	x7, x6, (x10)
+     1e0: 027fac23     	sw	x7, 0x38(x31)
+     1e4: 00442e03     	lw	x28, 0x4(x8)
+     1e8: 03cfae23     	sw	x28, 0x3c(x31)
+     1ec: 1005232f     	lr.w	x6, (x10)
+     1f0: 000045b7     	lui	x11, 0x4
+     1f4: 00458593     	addi	x11, x11, 0x4
+     1f8: 1865a3af     	sc.w	x7, x6, (x11)
+     1fc: 047fa023     	sw	x7, 0x40(x31)
+     200: 12000073     	sfence.vma	x0, x0
+     204: 00007537     	lui	x10, 0x7
+     208: 00100f13     	addi	x30, x0, 0x1
+     20c: 00052303     	lw	x6, 0x0(x10)
+     210: 00031463     	bne	x6, x0, 0x218 <s_code+0xc8>
+     214: 00000f13     	addi	x30, x0, 0x0
+     218: 05efa223     	sw	x30, 0x44(x31)
+     21c: 00000073     	ecall
 
 00000220 <m_handler>:
-     220: b7 02 e0 d0  	lui	x5, 0xd0e00
-     224: 93 82 d2 00  	addi	x5, x5, 0xd
-     228: 23 a8 5f 0e  	sw	x5, 0xf0(x31)
+     220: d0e002b7     	lui	x5, 0xd0e00
+     224: 00d28293     	addi	x5, x5, 0xd
+     228: 0e5fa823     	sw	x5, 0xf0(x31)
 
 0000022c <end>:
-     22c: 6f 00 00 00  	jal	x0, 0x22c <end>
+     22c: 0000006f     	jal	x0, 0x22c <end>
 
 testbenches/test_m2.elf:	file format elf32-littleriscv
 00000000 T _start

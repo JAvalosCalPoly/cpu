@@ -7,7 +7,7 @@ module board_top (
     output wire        UART_RXD_OUT,    // serial out
     input  wire        UART_TXD_IN
 );
-    // 100 MHz in, 40 MHz out
+    // 100 MHz in, 70 MHz out
     wire clk, locked;
     clk_wiz_0 u_clk (
         .clk_in1(CLK100MHZ),
@@ -25,7 +25,7 @@ module board_top (
 
     top_pipe #(
         .ADDR_BITS(12),
-        .CLK_HZ   (40_000_000),  // must match clk_out1
+        .CLK_HZ   (70_000_000),  // must match clk_out1
         .INIT_FILE("/home/javalos/Documents/VerilogClass/cpu/testbenches/snake.hex")  // full path: no stale copy
     ) u_top (
         .clk       (clk),

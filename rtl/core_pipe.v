@@ -411,6 +411,11 @@ module core_pipe #(
 
     assign ex_jalr_target = {ex_addr[31:1], 1'b0};  // rs1 + imm, bit 0 cleared
     assign ex_redirect = ex_redirect_raw && !mem_hold;  // redirect when ex move
+    reg ex_redirect_q;
+    always @(posedge clk or posedge rst) begin
+        if (rst) ex_redirect_q <= 0;
+        else ex_redirect_q <= ex_redirect_raw;
+    end
     next_pc #(
         .RESET_PC(RESET_PC)
     ) u_next_pc (
@@ -468,7 +473,7 @@ module core_pipe #(
         .rst(rst),
         .i_req(1'b1),
         .i_va(pc),  // from f1
-        .i_kill(ex_redirect_raw || mem_flush),
+        .i_kill(ex_redirect_q || mem_flush),
         .i_pa(fetch_pa),
         .i_ok(i_ok),
         .i_fault(i_fault),

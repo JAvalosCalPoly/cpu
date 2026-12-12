@@ -5,9 +5,9 @@
 
 #define MTIME   ((volatile unsigned *)0x0200BFF8)
 #define MTCMP   ((volatile unsigned *)0x02004000)
-#define TICK    8000000         // start: 5 moves/s at 40 MHz
-#define FAST    2000000         // cap: 20 moves/s
-#define SPEEDUP 400000          // per food
+#define TICK    14000000        // start: 5 moves/s at 70 MHz
+#define FAST    3500000         // cap: 20 moves/s
+#define SPEEDUP 700000          // per food
 
 #define ROWS    15
 #define COLS    30
