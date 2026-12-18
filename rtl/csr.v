@@ -6,31 +6,32 @@ module csr (
     output reg  [31:0] dst,
     input  wire        we,
     input  wire [ 1:0] op,
-    input  wire        trap,         // exception in MEM
-    input  wire [31:0] trap_pc,      // to mepc
-    input  wire [31:0] trap_cause,   // to mcause
+    input  wire        trap,              // exception in MEM
+    input  wire [31:0] trap_pc,           // to mepc
+    input  wire [31:0] trap_cause,        // to mcause
     output wire [31:0] trap_vec_o,
-    input  wire [31:0] trap_val,     // to mtval stval
-    input  wire        mret,         // mret in MEM
-    input  wire        sret,         // sret in MEM
-    input  wire [11:1] hpm_ev,       // event
+    input  wire [31:0] trap_val,          // to mtval stval
+    input  wire        mret,              // mret in MEM
+    input  wire        sret,              // sret in MEM
+    input  wire [11:1] hpm_ev,            // event
     input  wire [ 1:0] hpm_flush,
     //output wire [31:0] mtvec_o,      // trap target
-    output wire [31:0] mepc_o,       // mret target
-    output wire [31:0] sepc_o,       // sret target
-    output wire        valid,        // is csr addr valid
-    input  wire        timer_irq,    // when mtime >= mtimecmp
-    output wire        int_pending,  // take that interrupt
-    output wire [ 1:0] priv_o,       // priveledge mode
-    output wire [31:0] int_cause,    // which interrupt
+    output wire [31:0] mepc_o,            // mret target
+    output wire [31:0] sepc_o,            // sret target
+    output wire        valid,             // is csr addr valid
+    input  wire        timer_irq,         // when mtime >= mtimecmp
+    input  wire [ 1:0] ext_irq,           // plic: [0] M, [1] S
+    output wire        int_pending,       // take that interrupt
+    output wire [ 1:0] priv_o,            // priveledge mode
+    output wire [31:0] int_cause,         // which interrupt
     output wire [31:0] satp_o,
     output wire        sum_o,
     output wire        mxr_o,
     input  wire [31:0] trap_cause_early,  // cause without pf
     input  wire        trap_pf,           // pf is the cause
     input  wire        trap_pf_store,     // store pf (15)
-    input  wire        retire,       // an instr finished this cycle
-    input  wire [63:0] mtime         // from the timer, for time/timeh
+    input  wire        retire,            // an instr finished this cycle
+    input  wire [63:0] mtime              // from the timer, for time/timeh
 );
 
     localparam MSTATUS = 12'h300, MTVEC = 12'h305, MSCRATCH = 12'h340, MEPC = 12'h341, MCAUSE = 12'h342,
@@ -92,9 +93,12 @@ module csr (
 
     reg [31:0] satp;
 
+    wire meip = ext_irq[0];
+    wire seip = ext_irq[1];
+
     // S
     reg mstatus_sie, mstatus_spie, mstatus_spp;
-    reg mie_stie, mip_stip, mideleg_sti;
+    reg mie_stie, mip_stip, mideleg_sti, mie_meie, mie_seie, mideleg_sei;
     reg [31:0] stvec, sscratch, scause, stval, medeleg;
     reg [31:2] sepc;  // sepc[1:0] always 0
 
@@ -130,23 +134,30 @@ module csr (
     // Sstc timer pending when STCE=1, otherwise fallback to mip.STIP
     wire s_timer_pending = menvcfgh_stce ? (mtime >= stimecmp) : mip_stip;
 
-    // pf only picks between two early answers
-    wire deleg_e = trap_cause_early[31] ? (trap_cause_early[4:0] == 5'b00101) :
-                   (priv != 2'b11) && medeleg[trap_cause_early[4:0]];
-    wire deleg_pf = (priv != 2'b11) && (trap_pf_store ? medeleg[15] : medeleg[13]);
-    wire to_s = trap_pf ? deleg_pf : deleg_e;
     wire m_on = (priv != 2'b11) || mstatus_mie;
     wire s_on = (priv == 2'b00) || (priv == 2'b01 && mstatus_sie);
-    wire mti = timer_irq && mie_mtie;
-    wire sti = s_timer_pending && mie_stie && mideleg_sti;
-    wire take_m = mti && m_on;
-    wire take_s = sti && s_on && !take_m;  // m wins if both pending
+    //wire mti = timer_irq && mie_mtie;
+    //wire sti = s_timer_pending && mie_stie && mideleg_sti;
+    wire m_mei = meip && mie_meie;  // machine external to M
+    wire m_mti = timer_irq && mie_mtie;  // machine timerr to M
+    wire m_sei = seip && mie_seie && !mideleg_sei;  // S external not delegated to m
+    wire m_sti = s_timer_pending && mie_stie && !mideleg_sti;  // S timer not delegated to m
+    wire s_sei = seip && mie_seie && mideleg_sei;  // s external delegated to s
+    wire s_sti = s_timer_pending && mie_stie && mideleg_sti;  // s timer to s
+    wire take_m = (m_mei || m_mti || m_sei || m_sti) && m_on;
+    wire take_s = (s_sei || s_sti) && s_on && !take_m;  // m wins if both pending
+    // pf only picks between two early answers
+    wire deleg_e = trap_cause_early[31] ? take_s : (priv != 2'b11) && medeleg[trap_cause_early[4:0]];
+    wire deleg_pf = (priv != 2'b11) && (trap_pf_store ? medeleg[15] : medeleg[13]);
+    wire to_s = trap_pf ? deleg_pf : deleg_e;
 
     // assign mtvec_o = {mtvec[31:2], 2'b00};  // direct mode
     assign mepc_o = {mepc, 2'b00};
     assign sepc_o = {sepc, 2'b00};
     assign int_pending = take_m || take_s;
-    assign int_cause = take_m ? 32'h8000_0007 : take_s ? 32'h8000_0005 : 32'b0;
+    assign int_cause = take_m ? (m_mei ? 32'h8000_000B : m_mti ? 32'h8000_0007 :
+                                 m_sei ? 32'h8000_0009 : 32'h8000_0005) :
+                       take_s ? (s_sei ? 32'h8000_0009 : 32'h8000_0005) : 32'b0;
 
     wire [31:0] men = {21'b0, mcounteren};  // bits 11-31 = 0
     wire [31:0] sen = {21'b0, scounteren};
@@ -188,8 +199,14 @@ module csr (
             MSCRATCH: dst = mscratch;
             MEPC: dst = {mepc, 2'b0};
             MCAUSE: dst = mcause;
-            MIE: dst = {24'b0, mie_mtie, 1'b0, mie_stie, 5'b0};  // MTIE at bit 7, STIE 5
-            MIP: dst = {24'b0, timer_irq, 1'b0, s_timer_pending, 5'b0};  // MTIP at bit 7, STIP 5
+            MIE:
+            dst = {
+                20'b0, mie_meie, 1'b0, mie_seie, 1'b0, mie_mtie, 1'b0, mie_stie, 5'b0
+            };  // MEIE 11, SEIE 9, MTIE 7, STIE 5
+            MIP:
+            dst = {
+                20'b0, meip, 1'b0, seip, 1'b0, timer_irq, 1'b0, s_timer_pending, 5'b0
+            };  // MEIP 11, SEIP 9, MTIP bit 7, STIP 5
             MCYCLE, CYCLE: dst = mcycle[31:0];
             MCYCLEH, CYCLEH: dst = mcycle[63:32];
             MINSTRET, INSTRET: dst = minstret[31:0];
@@ -204,9 +221,11 @@ module csr (
             STVAL: dst = stval;
             MTVAL: dst = mtval;
             MEDELEG: dst = medeleg;
-            MIDELEG: dst = {26'b0, mideleg_sti, 5'b0};  // MIDELEG STI at bit 5
-            SIE: dst = {26'b0, mie_stie & mideleg_sti, 5'b0};  // SIE STI at bit 5
-            SIP: dst = {26'b0, s_timer_pending & mideleg_sti, 5'b0};  // SIP STI at bit 5
+            MIDELEG: dst = {22'b0, mideleg_sei, 3'b0, mideleg_sti, 5'b0};  // SEI 9, MIDELEG STI at bit 5
+            SIE:
+            dst = {22'b0, mie_seie & mideleg_sei, 3'b0, mie_stie & mideleg_sti, 5'b0};  // SIE STI at bit 5
+            SIP:
+            dst = {22'b0, seip & mideleg_sei, 3'b0, s_timer_pending & mideleg_sti, 5'b0};  // SIP STI at bit 5
             SATP: dst = satp;
             MCOUNTEREN: dst = {21'b0, mcounteren};
             SCOUNTEREN: dst = {21'b0, scounteren};  // mcounteren and scounteren 0exted
@@ -273,6 +292,9 @@ module csr (
             mideleg_sti <= 1'b0;
             mie_stie <= 1'b0;
             mip_stip <= 1'b0;
+            mie_meie    <= 1'b0;
+            mie_seie    <= 1'b0;
+            mideleg_sei <= 1'b0;
             mtval <= 32'b0;
             satp <= 32'b0;
             mstatus_sum <= 1'b0;
@@ -320,9 +342,9 @@ module csr (
                 MSCRATCH: mscratch <= wdata;
                 MEPC: mepc <= wdata[31:2];
                 MCAUSE: mcause <= wdata;
-                MIE: {mie_mtie, mie_stie} <= {wdata[7], wdata[5]};
+                MIE: {mie_meie, mie_seie, mie_mtie, mie_stie} <= {wdata[11], wdata[9], wdata[7], wdata[5]};
                 MIP: if (!menvcfgh_stce) mip_stip <= wdata[5];
-                MIDELEG: mideleg_sti <= wdata[5];
+                MIDELEG: {mideleg_sei, mideleg_sti} <= {wdata[9], wdata[5]};
                 SSTATUS: begin
                     {mstatus_mxr, mstatus_sum} <= {wdata[19], wdata[18]};
                     {mstatus_spp, mstatus_spie, mstatus_sie} <= {
@@ -335,7 +357,10 @@ module csr (
                 SCAUSE: scause <= wdata;
                 STVAL: stval <= wdata;
                 MTVAL: mtval <= wdata;
-                SIE: if (mideleg_sti) mie_stie <= wdata[5];  // STI only if delegated
+                SIE: begin
+                    if (mideleg_sei) mie_seie <= wdata[9];  // only if delegated
+                    if (mideleg_sti) mie_stie <= wdata[5];
+                end
                 SIP: ;
                 MEDELEG: medeleg <= wdata & ~32'h0000_0800;  // ecall from M can't delegate
                 SATP: satp <= {wdata[31], 9'b0, wdata[21:0]};  // MODE, no ASID, PPN

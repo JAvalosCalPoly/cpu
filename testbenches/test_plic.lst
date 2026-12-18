@@ -1,0 +1,125 @@
+
+testbenches/test_plic.elf:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00000000 <_start>:
+       0: 40000f93     	addi	x31, x0, 0x400
+       4: 0c000437     	lui	x8, 0xc000
+       8: 100004b7     	lui	x9, 0x10000
+       c: 00448493     	addi	x9, x9, 0x4
+      10: 000fa623     	sw	x0, 0xc(x31)
+      14: 020fa023     	sw	x0, 0x20(x31)
+      18: 00000297     	auipc	x5, 0x0
+      1c: 0c828293     	addi	x5, x5, 0xc8
+      20: 30529073     	csrrw	x0, mtvec, x5
+      24: 00000297     	auipc	x5, 0x0
+      28: 11828293     	addi	x5, x5, 0x118
+      2c: 10529073     	csrrw	x0, stvec, x5
+      30: 00100293     	addi	x5, x0, 0x1
+      34: 00400313     	addi	x6, x0, 0x4
+      38: 00640333     	add	x6, x8, x6
+      3c: 00532023     	sw	x5, 0x0(x6)
+      40: 00200293     	addi	x5, x0, 0x2
+      44: 00002337     	lui	x6, 0x2
+      48: 00640333     	add	x6, x8, x6
+      4c: 00532023     	sw	x5, 0x0(x6)
+      50: 00200337     	lui	x6, 0x200
+      54: 00640333     	add	x6, x8, x6
+      58: 00032023     	sw	x0, 0x0(x6)
+      5c: 28b01293     	bseti	x5, x0, 0xb
+      60: 30429073     	csrrw	x0, mie, x5
+      64: 30046073     	csrrsi	x0, mstatus, 0x8
+
+00000068 <wait_m>:
+      68: 00cfa283     	lw	x5, 0xc(x31)
+      6c: fe028ee3     	beq	x5, x0, 0x68 <wait_m>
+      70: 304022f3     	csrrs	x5, mie, x0
+      74: 025fa223     	sw	x5, 0x24(x31)
+      78: 00002337     	lui	x6, 0x2
+      7c: 00640333     	add	x6, x8, x6
+      80: 00032023     	sw	x0, 0x0(x6)
+      84: 00200293     	addi	x5, x0, 0x2
+      88: 00002337     	lui	x6, 0x2
+      8c: 08030313     	addi	x6, x6, 0x80
+      90: 00640333     	add	x6, x8, x6
+      94: 00532023     	sw	x5, 0x0(x6)
+      98: 00201337     	lui	x6, 0x201
+      9c: 00640333     	add	x6, x8, x6
+      a0: 00032023     	sw	x0, 0x0(x6)
+      a4: 20000293     	addi	x5, x0, 0x200
+      a8: 30329073     	csrrw	x0, mideleg, x5
+      ac: 20000293     	addi	x5, x0, 0x200
+      b0: 30429073     	csrrw	x0, mie, x5
+      b4: 000012b7     	lui	x5, 0x1
+      b8: 82028293     	addi	x5, x5, -0x7e0
+      bc: 30029073     	csrrw	x0, mstatus, x5
+      c0: 00000297     	auipc	x5, 0x0
+      c4: 01028293     	addi	x5, x5, 0x10
+      c8: 34129073     	csrrw	x0, mepc, x5
+      cc: 30200073     	mret
+
+000000d0 <s_code>:
+      d0: 10016073     	csrrsi	x0, sstatus, 0x2
+
+000000d4 <wait_s>:
+      d4: 020fa283     	lw	x5, 0x20(x31)
+      d8: fe028ee3     	beq	x5, x0, 0xd4 <wait_s>
+      dc: 00000073     	ecall
+
+000000e0 <m_handler>:
+      e0: 342022f3     	csrrs	x5, mcause, x0
+      e4: 0402d463     	bge	x5, x0, 0x12c <m_exc>
+      e8: 005fa023     	sw	x5, 0x0(x31)
+      ec: 00200337     	lui	x6, 0x200
+      f0: 00430313     	addi	x6, x6, 0x4
+      f4: 00640333     	add	x6, x8, x6
+      f8: 00032383     	lw	x7, 0x0(x6)
+      fc: 007fa223     	sw	x7, 0x4(x31)
+     100: 0004ae03     	lw	x28, 0x0(x9)
+     104: 01cfa423     	sw	x28, 0x8(x31)
+     108: 00732023     	sw	x7, 0x0(x6)
+     10c: 00cfa283     	lw	x5, 0xc(x31)
+     110: 00128293     	addi	x5, x5, 0x1
+     114: 005fa623     	sw	x5, 0xc(x31)
+     118: 344022f3     	csrrs	x5, mip, x0
+     11c: 005fa823     	sw	x5, 0x10(x31)
+     120: 341022f3     	csrrs	x5, mepc, x0
+     124: 34129073     	csrrw	x0, mepc, x5
+     128: 30200073     	mret
+
+0000012c <m_exc>:
+     12c: d0e002b7     	lui	x5, 0xd0e00
+     130: 00d28293     	addi	x5, x5, 0xd
+     134: 0e5fa823     	sw	x5, 0xf0(x31)
+
+00000138 <done>:
+     138: 0000006f     	jal	x0, 0x138 <done>
+
+0000013c <s_handler>:
+     13c: 142022f3     	csrrs	x5, scause, x0
+     140: 005faa23     	sw	x5, 0x14(x31)
+     144: 00201337     	lui	x6, 0x201
+     148: 00430313     	addi	x6, x6, 0x4
+     14c: 00640333     	add	x6, x8, x6
+     150: 00032383     	lw	x7, 0x0(x6)
+     154: 007fac23     	sw	x7, 0x18(x31)
+     158: 0004ae03     	lw	x28, 0x0(x9)
+     15c: 01cfae23     	sw	x28, 0x1c(x31)
+     160: 00732023     	sw	x7, 0x0(x6)
+     164: 020fa283     	lw	x5, 0x20(x31)
+     168: 00128293     	addi	x5, x5, 0x1
+     16c: 025fa023     	sw	x5, 0x20(x31)
+     170: 10200073     	sret
+
+testbenches/test_plic.elf:	file format elf32-littleriscv
+00000000 T _start
+00000068 t wait_m
+000000d0 t s_code
+000000d4 t wait_s
+000000e0 t m_handler
+0000012c t m_exc
+00000138 t done
+0000013c t s_handler
+00000180 B __bss_end
+00000180 B __bss_start

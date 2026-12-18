@@ -41,6 +41,7 @@ module csr_tb;
         .sepc_o(sepc_o),
         .valid(valid),
         .timer_irq(timer_irq),
+        .ext_irq(2'b00),  // no plic here
         .int_pending(int_pending),
         .priv_o(priv_o),
         .satp_o(satp_o),
@@ -197,7 +198,7 @@ module csr_tb;
         check(dst, 32'h00000002, "mcause illegal");
         // mie / mip / int_pending   (last trap left mstatus = 0x1880)
         run(12'h300, 2'b10, 32'h00000008, 1'b1, 32'h00001880, 32'h00001888);  // MIE on
-        run(12'h304, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000, 32'h000000A0);  // mie: only MTIE sticks
+        run(12'h304, 2'b01, 32'hFFFFFFFF, 1'b1, 32'h00000000, 32'h00000AA0);  // mie: MEIE SEIE MTIE STIE stick
         check(int_pending, 1'b0, "no irq: int_pending 0");
         timer_irq = 1;
         addr = 12'h344;
@@ -209,8 +210,8 @@ module csr_tb;
         run(12'h300, 2'b11, 32'h00000008, 1'b1, 32'h00001888, 32'h00001880);  // global MIE off
         check(int_pending, 1'b0, "MIE off: not pending");
         run(12'h300, 2'b10, 32'h00000008, 1'b1, 32'h00001880, 32'h00001888);  // MIE back on
-        run(12'h304, 2'b11, 32'h00000080, 1'b1, 32'h000000A0, 32'h00000020);  // MTIE off
-        run(12'h304, 2'b11, 32'h00000020, 1'b1, 32'h00000020, 32'h00000000);  // clear MIE
+        run(12'h304, 2'b11, 32'h00000080, 1'b1, 32'h00000AA0, 32'h00000A20);  // MTIE off
+        run(12'h304, 2'b11, 32'h00000020, 1'b1, 32'h00000A20, 32'h00000A00);  // clear STIE
         check(int_pending, 1'b0, "MTIE off: not pending");
         timer_irq = 0;
         addr = 12'h344;

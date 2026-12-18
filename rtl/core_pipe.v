@@ -18,6 +18,7 @@ module core_pipe #(
     output wire [ 2:0] mem_funct3,
     // interrupts
     input  wire        timer_irq,    // from timer: mtime >= mtimecmp
+    input  wire [ 1:0] ext_irq,      // plic: [0] M, [1] S
     input  wire [63:0] mtime,        // from timer
     output wire        load_commit,
     output wire [31:0] commit_addr,
@@ -835,6 +836,7 @@ module core_pipe #(
         .sepc_o(csr_sepc),
         .valid(csr_valid),
         .timer_irq(timer_irq),
+        .ext_irq(ext_irq),
         .mtime(mtime),
         .int_pending(csr_int_pending),
         .priv_o(priv_o),

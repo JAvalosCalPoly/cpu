@@ -5,13 +5,14 @@ module uart #(
 ) (
     input  wire        clk,
     input  wire        rst,
-    input  wire [31:0] addr,   // offset in [3:0]
+    input  wire [31:0] addr,    // offset in [3:0]
     input  wire [31:0] wdata,
     input  wire        we,
-    output reg  [31:0] rdata,  // registered, like timer
-    output wire        tx,     // serial out
-    input  wire        rx,     // serial in
-    input  wire        rx_pop  // rx_data unread
+    output reg  [31:0] rdata,   // registered, like timer
+    output wire        tx,      // serial out
+    input  wire        rx,      // serial in
+    input  wire        rx_pop,  // rx_data unread
+    output wire        rx_irq
 );
 
     localparam DIV = CLK_HZ / BAUD;  // clk per bit
@@ -55,6 +56,7 @@ module uart #(
     reg [ 7:0] rx_shift;  // bits when arrive
     reg [ 7:0] rx_data;  // last full byte
     reg        rx_valid;  // rx_data unread
+    assign rx_irq = rx_valid;
     always @(posedge clk) begin
         case (addr[3:0])
             4'h4:    rdata <= {24'b0, rx_data};  // rx data
