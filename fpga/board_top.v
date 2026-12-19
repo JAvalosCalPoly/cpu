@@ -2,31 +2,31 @@
 // board top: cpu + memory, last stored value on the LEDs
 module board_top (
     input  wire        CLK100MHZ,
-    input  wire        CPU_RESETN,   // red button, active low
+    input  wire        CPU_RESETN,    // red button, active low
     output reg  [15:0] LED,
-    output wire        UART_RXD_OUT,    // serial out
+    output wire        UART_RXD_OUT,  // serial out
     input  wire        UART_TXD_IN
 );
     // 100 MHz in, 70 MHz out
     wire clk, locked;
     clk_wiz_0 u_clk (
-        .clk_in1(CLK100MHZ),
+        .clk_in1 (CLK100MHZ),
         .clk_out1(clk),
-        .locked(locked)              // high once clk is stable
+        .locked  (locked)      // high once clk is stable
     );
 
     // stay in reset until the clock is stable
     reg [1:0] rst_sync;
-    always @(posedge clk) rst_sync <= {rst_sync[0], ~CPU_RESETN | ~locked}; // button or clock not ready
-    wire rst = rst_sync[1];                                                  // the second flip-flop
+    always @(posedge clk) rst_sync <= {rst_sync[0], ~CPU_RESETN | ~locked};  // button or clock not ready
+    wire        rst = rst_sync[1];  // the second flip-flop
 
     wire        store;
     wire [31:0] store_data;
 
     top_pipe #(
         .ADDR_BITS(12),
-        .CLK_HZ   (70_000_000),  // must match clk_out1
-        .INIT_FILE("/home/javalos/Documents/VerilogClass/cpu/testbenches/snake.hex")  // full path: no stale copy
+        .CLK_HZ(70_000_000),  // must match clk_out1
+        .INIT_FILE("/home/javalos/Documents/VerilogClass/cpu/testbenches/echo_plic.hex")  // full path: no stale copy
     ) u_top (
         .clk       (clk),
         .rst       (rst),
@@ -38,7 +38,7 @@ module board_top (
 
     // latch every store, so the DONE marker ends up showing: 000D
     always @(posedge clk)
-        if (rst)        LED <= 0;
+        if (rst) LED <= 0;
         else if (store) LED <= store_data[15:0];
 endmodule
 `default_nettype wire
