@@ -5,7 +5,7 @@ module timer (
     input wire [31:0] wdata,
     input wire we,
     output reg [31:0] rdata,
-    output wire irq,  // interrupt signal
+    output reg irq,  // interrupt signal
     output wire [63:0] mtime_o
 );
 
@@ -13,7 +13,10 @@ module timer (
     wire [15:0] offset = addr[15:0];
 
     reg [63:0] mtime, mtimecmp;
-    assign irq = (mtime >= mtimecmp);
+    always @(posedge clk or posedge rst) begin
+        if (rst) irq <= 0;
+        else irq <= (mtime >= mtimecmp);  // registered compare
+    end
     assign mtime_o = mtime;
 
     always @(posedge clk or posedge rst) begin

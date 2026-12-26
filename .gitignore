@@ -7,7 +7,7 @@
 /testing
 /build/
 /scripts
-
+/tmp
 # program build files
 *.o
 *.bin
